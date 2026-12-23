@@ -1,0 +1,1970 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f766e" />
+<title>Vol 1: 24-Week Execution Plan — OpsPilot Master Suite</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --surface-3: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #334155;
+  --text-subtle: #64748b;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --primary: #0f766e;
+  --primary-soft: #ccfbf1;
+  --primary-text: #115e59;
+  --accent: #3730a3;
+  --accent-soft: #e0e7ff;
+  --accent-text: #312e81;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --rose: #be123c;
+  --rose-soft: #ffe4e6;
+  --emerald: #047857;
+  --emerald-soft: #d1fae5;
+  --sky: #0369a1;
+  --sky-soft: #e0f2fe;
+  --code-bg: #0b1220;
+  --code-text: #e2e8f0;
+  --code-header: #162033;
+  --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+  --shadow-lg: 0 12px 30px -6px rgba(15, 23, 42, .18);
+  --sidebar-w: 288px;
+  --topbar-h: 58px;
+}
+
+[data-theme="dark"] {
+  --bg: #090e1a;
+  --surface: #111827;
+  --surface-2: #182235;
+  --surface-3: #24324b;
+  --text: #f1f5f9;
+  --text-muted: #cbd5e1;
+  --text-subtle: #94a3b8;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --primary: #2dd4bf;
+  --primary-soft: rgba(45, 212, 191, .14);
+  --primary-text: #5eead4;
+  --accent: #818cf8;
+  --accent-soft: rgba(129, 140, 248, .15);
+  --accent-text: #a5b4fc;
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, .14);
+  --rose: #fb7185;
+  --rose-soft: rgba(251, 113, 133, .14);
+  --emerald: #34d399;
+  --emerald-soft: rgba(52, 211, 153, .14);
+  --sky: #38bdf8;
+  --sky-soft: rgba(56, 189, 248, .14);
+  --code-bg: #060a14;
+  --code-text: #e2e8f0;
+  --code-header: #121b2d;
+  --shadow: 0 1px 3px rgba(0, 0, 0, .4);
+  --shadow-lg: 0 12px 32px -6px rgba(0, 0, 0, .6);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--topbar-h) + 18px);
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.62;
+  font-size: clamp(13.8px, 1.05vw, 14.5px);
+  -webkit-font-smoothing: antialiased;
+}
+body.drawer-open { overflow: hidden; }
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+
+/* Prevent flex/grid children from forcing horizontal page overflow */
+main.content, .content-inner, .card, .mini-card, .day-block,
+.two-col > *, .card-grid > *, .stat-card, .table-wrap,
+.code-block, .diagram-box, .meta-row, .card-header > *,
+details, .det-body, .qa-card, .counter-box, .redflag-box {
+  min-width: 0;
+}
+
+#progress-bar {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  z-index: 1300; transition: width .08s linear;
+  pointer-events: none;
+}
+
+/* ── Topbar ─────────────────────────────────────────────── */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0;
+  min-height: 58px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left));
+  z-index: 1000;
+}
+.brand {
+  display: flex; align-items: center; gap: 8px; font-weight: 800;
+  font-size: 14.5px; color: var(--text); white-space: nowrap;
+  letter-spacing: -.02em; flex-shrink: 0;
+}
+.brand-dot {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 900;
+  flex-shrink: 0;
+}
+.vol-nav {
+  display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none;
+  flex: 1; min-width: 0; padding: 2px 0;
+  -webkit-overflow-scrolling: touch;
+}
+.vol-nav::-webkit-scrollbar { display: none; }
+.vol-nav a {
+  padding: 5px 9px; border-radius: 6px; font-size: 12.1px; font-weight: 600;
+  color: var(--text-muted); white-space: nowrap; flex-shrink: 0;
+  transition: background .15s, color .15s;
+}
+.vol-nav a:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+.vol-nav a.active { background: var(--primary-soft); color: var(--primary-text); }
+
+.topbar-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.search-box { position: relative; display: flex; align-items: center; min-width: 0; }
+.search-box input {
+  width: 195px; max-width: 100%; padding: 6px 26px 6px 28px; border-radius: 7px;
+  border: 1px solid var(--border-strong); background: var(--surface-2);
+  color: var(--text); font-size: 12.5px; outline: none;
+  transition: width .15s, border-color .15s, background .15s;
+}
+.search-box input:focus { border-color: var(--primary); width: 240px; background: var(--surface); }
+.search-icon { position: absolute; left: 9px; font-size: 12px; color: var(--text-subtle); pointer-events: none; }
+.search-clear {
+  position: absolute; right: 5px; border: none; background: transparent;
+  color: var(--text-subtle); cursor: pointer; font-size: 16px; line-height: 1;
+  padding: 2px 4px; display: none;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 5.5px 10px; border-radius: 7px; border: 1px solid var(--border-strong);
+  background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s;
+  min-height: 32px;
+}
+.btn:hover { background: var(--surface-2); border-color: var(--primary); text-decoration: none; }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+[data-theme="dark"] .btn-primary { color: #042f2e; }
+.menu-btn { display: none; padding: 5px 9px; font-size: 16px; line-height: 1; flex-shrink: 0; }
+
+/* ── Sidebar & Drawer Backdrop ──────────────────────────── */
+.layout { display: flex; padding-top: var(--topbar-h); min-height: 100vh; max-width: 100%; }
+.sidebar {
+  position: fixed; top: var(--topbar-h); left: 0; bottom: 0; width: var(--sidebar-w);
+  background: var(--surface); border-right: 1px solid var(--border);
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 14px 10px calc(44px + env(safe-area-inset-bottom)); z-index: 900;
+}
+.sidebar-drawer-head {
+  display: none; align-items: center; justify-content: space-between;
+  padding: 4px 6px 12px; margin-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+.sidebar-drawer-head strong { font-size: 13.5px; color: var(--text); }
+.sidebar-close {
+  border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+  border-radius: 7px; width: 34px; height: 34px; font-size: 18px; line-height: 1;
+  cursor: pointer; display: grid; place-items: center;
+}
+.sidebar-backdrop {
+  position: fixed; inset: 0; background: rgba(2, 6, 23, .55);
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+  z-index: 1090; opacity: 0; visibility: hidden;
+  transition: opacity .2s ease, visibility .2s ease;
+}
+.sidebar-backdrop.open { opacity: 1; visibility: visible; }
+.sidebar-section-title {
+  font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--text-subtle); margin: 14px 8px 6px;
+}
+.sidebar a {
+  display: block; padding: 5px 9px; border-radius: 6px; font-size: 12.2px;
+  color: var(--text-muted); border-left: 2px solid transparent; transition: .12s;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sidebar a:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+.sidebar a.active {
+  background: var(--primary-soft); color: var(--primary-text);
+  border-left-color: var(--primary); font-weight: 600;
+}
+.sidebar a.sub { padding-left: 20px; font-size: 11.7px; color: var(--text-subtle); }
+.sidebar-meta {
+  margin: 0 4px 12px; padding: 10px 12px; background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 8px; font-size: 12px;
+}
+.sidebar-meta strong { display: block; margin-bottom: 3px; color: var(--text); }
+.progress-pill { display: flex; justify-content: space-between; font-size: 11.5px; margin-top: 5px; color: var(--text-muted); }
+.mini-bar { height: 6px; background: var(--border-strong); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+.mini-bar > div { height: 100%; background: var(--primary); width: 0%; transition: width .2s; }
+
+/* ── Main Content ───────────────────────────────────────── */
+main.content {
+  margin-left: var(--sidebar-w); flex: 1; min-width: 0; width: 100%;
+  padding: clamp(16px, 2.4vw, 28px) clamp(14px, 2.8vw, 34px) calc(72px + env(safe-area-inset-bottom));
+}
+.content-inner { max-width: 1240px; width: 100%; margin: 0 auto; }
+.content-inner.fluid { max-width: none; }
+
+/* ── Hero ───────────────────────────────────────────────── */
+.hero {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+  border: 1px solid var(--border); border-radius: 14px;
+  padding: clamp(18px, 3vw, 28px) clamp(16px, 3vw, 30px);
+  margin-bottom: 20px; box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--accent), var(--sky));
+}
+.hero-kicker {
+  font-size: 10.8px; font-weight: 800; text-transform: uppercase; letter-spacing: .09em;
+  color: var(--primary); margin-bottom: 6px;
+}
+.hero h1 { margin: 0 0 9px; font-size: clamp(20px, 2.7vw, 28px); line-height: 1.22; letter-spacing: -.025em; }
+.hero p { margin: 0 0 14px; color: var(--text-muted); font-size: clamp(13.2px, 1.35vw, 14.5px); max-width: 90ch; }
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 9px; margin-top: 12px;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+  padding: 9px 12px;
+}
+.stat-card .k { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-subtle); font-weight: 700; }
+.stat-card .v { font-size: clamp(13.5px, 1.5vw, 15.5px); font-weight: 800; color: var(--text); margin-top: 2px; overflow-wrap: break-word; }
+
+/* ── Headings & Sections ────────────────────────────────── */
+section.doc-section { margin: clamp(22px, 3vw, 32px) 0; scroll-margin-top: calc(var(--topbar-h) + 16px); }
+.phase-banner {
+  background: linear-gradient(90deg, var(--accent-soft), var(--primary-soft));
+  border-left: 5px solid var(--accent);
+  border-radius: 10px;
+  padding: clamp(13px, 2vw, 16px) clamp(14px, 2.2vw, 20px);
+  margin: clamp(26px, 3.6vw, 38px) 0 15px;
+}
+.phase-banner .p-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-text); }
+.phase-banner h2 { margin: 2px 0 4px; font-size: clamp(18px, 2.2vw, 22px); color: var(--text); border: none; padding: 0; }
+.phase-banner p { margin: 0; color: var(--text-muted); font-size: clamp(12.6px, 1.25vw, 13.5px); }
+
+h2 { font-size: clamp(17.5px, 2vw, 20.5px); margin: 24px 0 11px; padding-bottom: 6px; border-bottom: 2px solid var(--border); letter-spacing: -.015em; }
+h3 { font-size: clamp(14.8px, 1.5vw, 16.2px); margin: 16px 0 8px; color: var(--text); }
+h4 { font-size: 13.5px; margin: 12px 0 5px; color: var(--text-muted); overflow-wrap: break-word; }
+
+/* ── Cards & Grids ──────────────────────────────────────── */
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+  padding: clamp(13px, 2.1vw, 20px) clamp(13px, 2.2vw, 22px);
+  margin: 14px 0; box-shadow: var(--shadow);
+}
+.card-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 10px 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border);
+  padding-bottom: 10px; margin-bottom: 13px;
+}
+.card-title { margin: 0; font-size: clamp(15.5px, 1.7vw, 17.5px); font-weight: 800; letter-spacing: -.015em; overflow-wrap: break-word; }
+.card-sub { font-size: 12.6px; color: var(--text-muted); margin-top: 3px; overflow-wrap: break-word; }
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  gap: clamp(10px, 1.5vw, 13px); margin: 12px 0;
+}
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: clamp(10px, 1.5vw, 14px);
+}
+.mini-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+  padding: clamp(11px, 1.6vw, 14px) clamp(12px, 1.8vw, 15px);
+}
+.mini-card h4 { margin: 0 0 5px; color: var(--text); font-size: 13.5px; max-width: 100%; }
+
+/* ── Callouts & Badges ──────────────────────────────────── */
+.callout {
+  border-radius: 9px; padding: 11px 14px; margin: 12px 0; font-size: 13.1px;
+  border-left: 4px solid var(--primary); background: var(--primary-soft); color: var(--text);
+  overflow-wrap: break-word;
+}
+.callout.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+.callout.crit { border-left-color: var(--rose); background: var(--rose-soft); }
+.callout.info { border-left-color: var(--sky); background: var(--sky-soft); }
+.callout.ok { border-left-color: var(--emerald); background: var(--emerald-soft); }
+
+.badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.badge {
+  display: inline-block; padding: 2px 7.5px; border-radius: 99px;
+  font-size: 10.3px; font-weight: 700; letter-spacing: .03em; white-space: nowrap;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border);
+}
+.badge.week { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+.badge.added { background: var(--emerald-soft); color: var(--emerald); border-color: transparent; }
+.badge.crit { background: var(--rose-soft); color: var(--rose); border-color: transparent; }
+.badge.neon { background: var(--sky-soft); color: var(--sky); border-color: transparent; }
+.badge.warn { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+.badge.primary { background: var(--primary-soft); color: var(--primary-text); border-color: transparent; }
+
+/* ── Tables ─────────────────────────────────────────────── */
+.table-wrap {
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  margin: 12px 0; border: 1px solid var(--border); border-radius: 9px; background: var(--surface);
+  max-width: 100%;
+}
+table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+th, td { padding: 8px 11px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: break-word; }
+th {
+  background: var(--surface-2); font-weight: 700; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); white-space: nowrap;
+}
+tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+
+/* ── Code Blocks & Inline Code ──────────────────────────── */
+:not(pre) > code {
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, "Fira Code", Menlo, monospace;
+  font-size: .86em; background: var(--surface-2); color: var(--accent-text);
+  padding: 1.5px 5px; border-radius: 4px; border: 1px solid var(--border);
+  overflow-wrap: anywhere; word-break: break-word;
+}
+.code-block {
+  margin: 11px 0; border-radius: 9px; overflow: hidden; border: 1px solid #293548;
+  background: var(--code-bg); max-width: 100%;
+}
+.code-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 5.5px 12px; background: var(--code-header); color: #94a3b8;
+  font-size: 11.2px; font-family: monospace;
+}
+.copy-btn {
+  border: 1px solid #475569; background: transparent; color: #e2e8f0;
+  border-radius: 5px; padding: 3px 9px; font-size: 11px; cursor: pointer;
+}
+.copy-btn:hover { background: #334155; }
+pre {
+  margin: 0; padding: clamp(10px, 1.5vw, 13px) clamp(11px, 1.7vw, 14px);
+  overflow-x: auto; -webkit-overflow-scrolling: touch; color: var(--code-text);
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, "Fira Code", Menlo, monospace;
+  font-size: clamp(11.1px, 1.15vw, 12.2px); line-height: 1.52;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; font-size: inherit; white-space: pre; overflow-wrap: normal; word-break: normal; }
+
+/* ── Day Blocks & Checklists ────────────────────────────── */
+.day-block {
+  border-left: 3.5px solid var(--primary); padding: 10px 13px; margin: 9px 0;
+  background: var(--surface-2); border-radius: 0 8px 8px 0; overflow-wrap: break-word;
+}
+.day-block.break-day { border-left-color: var(--rose); background: color-mix(in srgb, var(--rose-soft) 50%, var(--surface)); }
+.day-block.stretch-day { border-left-color: var(--amber); background: color-mix(in srgb, var(--amber-soft) 45%, var(--surface)); }
+.day-head { font-weight: 800; font-size: 13.3px; color: var(--text); margin-bottom: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; overflow-wrap: break-word; }
+.day-block ul, .day-block ol { margin: 5px 0 4px 18px; padding: 0; }
+.day-block li { margin: 3px 0; font-size: 13px; overflow-wrap: break-word; }
+.verify-line {
+  margin-top: 6px; padding: 5px 9px; border-radius: 6px; font-size: 12.1px;
+  background: var(--emerald-soft); color: var(--emerald); font-weight: 600;
+  overflow-wrap: break-word;
+}
+.checklist { list-style: none; padding: 0; margin: 7px 0; }
+.checklist li { display: flex; align-items: flex-start; gap: 9px; padding: 4px 2px; font-size: 13px; }
+.checklist input[type="checkbox"] {
+  margin-top: 2px; width: 16px; height: 16px; accent-color: var(--primary);
+  cursor: pointer; flex-shrink: 0;
+}
+.checklist input:checked + label { text-decoration: line-through; color: var(--text-subtle); }
+.checklist label { cursor: pointer; flex: 1; overflow-wrap: break-word; }
+
+/* ── Accordions ─────────────────────────────────────────── */
+details {
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+  margin: 8px 0; overflow: hidden;
+}
+details summary {
+  padding: 10px 13px; cursor: pointer; font-weight: 700; font-size: 13.1px;
+  background: var(--surface-2); user-select: none; list-style: none;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  overflow-wrap: break-word;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::after { content: "+"; font-size: 16px; color: var(--primary); font-weight: 800; flex-shrink: 0; }
+details[open] summary::after { content: "−"; }
+details .det-body { padding: 12px 14px; border-top: 1px solid var(--border); font-size: 13.2px; overflow-wrap: break-word; }
+
+/* ── Responsive Diagrams w/ Fit/Pan Toggle ──────────────── */
+.diagram-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px 12px; margin: 14px 0; box-shadow: var(--shadow);
+  max-width: 100%; overflow: hidden;
+}
+.diagram-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px dashed var(--border);
+  font-size: 11.4px; color: var(--text-subtle);
+}
+.diagram-scroll {
+  overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%;
+  padding-bottom: 4px;
+}
+.diagram-box svg {
+  display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto;
+}
+.diagram-box.zoom-mode svg {
+  width: auto; max-width: none;
+}
+.diagram-toggle {
+  padding: 3.5px 9px; font-size: 11px; border-radius: 6px;
+  border: 1px solid var(--border-strong); background: var(--surface-2);
+  color: var(--text); font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.diagram-toggle:hover { border-color: var(--primary); }
+.diagram-caption { text-align: center; font-size: 11.8px; color: var(--text-subtle); margin-top: 7px; font-style: italic; }
+
+/* ── Filter Bar ─────────────────────────────────────────── */
+.filter-bar {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  padding: 8px 11px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 9px; margin: 12px 0 16px;
+  box-shadow: var(--shadow); max-width: 100%;
+}
+.filter-chips {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1; min-width: 0;
+}
+.filter-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.chip {
+  padding: 4.5px 10px; border-radius: 99px; font-size: 11.8px; font-weight: 600;
+  border: 1px solid var(--border-strong); background: var(--surface-2);
+  color: var(--text-muted); cursor: pointer; transition: .12s; white-space: nowrap; flex-shrink: 0;
+}
+.chip:hover { border-color: var(--primary); color: var(--text); }
+.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+[data-theme="dark"] .chip.active { color: #042f2e; }
+
+/* Sticky filter bar ONLY on roomy desktop/tall-laptop viewports */
+@media (min-width: 981px) and (min-height: 760px) {
+  .filter-bar { position: sticky; top: calc(var(--topbar-h) + 6px); z-index: 500; }
+}
+
+.search-hidden { display: none !important; }
+.no-results {
+  display: none; padding: 26px 18px; text-align: center; color: var(--text-subtle);
+  background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 10px;
+}
+
+.qa-card { border-left: 4px solid var(--accent); padding-left: 15px; }
+.counter-box {
+  margin-top: 10px; padding: 10px 13px; border-radius: 8px;
+  background: var(--amber-soft); border-left: 3.5px solid var(--amber); overflow-wrap: break-word;
+}
+.redflag-box {
+  margin-top: 8px; padding: 8px 12px; border-radius: 8px;
+  background: var(--rose-soft); border-left: 3.5px solid var(--rose);
+  font-size: 12.7px; overflow-wrap: break-word;
+}
+.meta-row {
+  display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.2px; color: var(--text-muted);
+  margin: 8px 0 10px; padding: 8px 11px; background: var(--surface-2); border-radius: 7px;
+  overflow-wrap: break-word;
+}
+
+footer.doc-footer {
+  margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border);
+  color: var(--text-subtle); font-size: 11.8px; display: flex; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px 16px; overflow-wrap: break-word;
+}
+
+/* ── Laptop Scaling (1181px – 1366px) ───────────────────── */
+@media (max-width: 1366px) {
+  :root { --sidebar-w: 262px; }
+  .search-box input { width: 170px; }
+  .search-box input:focus { width: 215px; }
+}
+
+/* ── Compact Laptop & Tablet Landscape (981px – 1180px) ── */
+@media (max-width: 1180px) and (min-width: 981px) {
+  :root { --sidebar-w: 238px; }
+  .topbar { gap: 7px; padding: 6px 10px; }
+  .brand { font-size: 13.5px; gap: 6px; }
+  .brand-dot { width: 24px; height: 24px; font-size: 10px; }
+  .vol-nav a { font-size: 11.2px; padding: 4.5px 7px; }
+  .search-box input { width: 136px; font-size: 12px; padding: 5px 22px 5px 26px; }
+  .search-box input:focus { width: 172px; }
+  .btn { padding: 5px 8px; font-size: 11.4px; }
+  main.content { padding: 20px 18px 70px; }
+}
+
+/* ── Tablet Portrait & Mobile (<= 980px) ────────────────── */
+@media (max-width: 980px) {
+  :root { --topbar-h: 98px; }
+  .topbar {
+    flex-wrap: wrap; align-items: center; gap: 6px 8px;
+    padding: 7px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  }
+  .menu-btn { display: inline-flex; min-width: 38px; min-height: 38px; order: 1; }
+  .brand { order: 2; }
+  .topbar-actions { order: 3; flex: 1; justify-content: flex-end; min-width: 0; }
+  .search-box { flex: 1; max-width: 320px; }
+  /* 16px prevents iOS Safari auto-zoom when tapping the search field */
+  .search-box input { width: 100%; min-height: 36px; font-size: 16px; padding: 5px 26px 5px 28px; }
+  .search-box input:focus { width: 100%; }
+  #theme-toggle { min-height: 36px; }
+  .vol-nav {
+    order: 4; flex: 0 0 100%;
+    border-top: 1px solid var(--border);
+    padding: 6px 0 7px;
+    gap: 5px;
+    margin: 0 -2px;
+  }
+  .vol-nav a { padding: 6px 11px; font-size: 12.2px; background: var(--surface-2); }
+  .vol-nav a.active { background: var(--primary-soft); color: var(--primary-text); }
+
+  /* Full-height slide-out drawer */
+  .sidebar {
+    top: 0; bottom: 0; height: 100dvh; width: min(86vw, 310px);
+    transform: translateX(-105%); transition: transform .22s cubic-bezier(.4,0,.2,1);
+    box-shadow: var(--shadow-lg); z-index: 1150;
+    padding: 12px 12px calc(36px + env(safe-area-inset-bottom));
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-drawer-head { display: flex; }
+
+  main.content { margin-left: 0; }
+
+  /* Horizontal single-row chip scrolling on tablet/mobile */
+  .filter-bar { flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: 7px; }
+  .filter-chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; scrollbar-width: none; }
+  .filter-chips::-webkit-scrollbar { display: none; }
+  .filter-actions { justify-content: flex-end; }
+  .filter-actions .btn { min-height: 34px; }
+  .chip { min-height: 32px; display: inline-flex; align-items: center; }
+
+  th { white-space: normal; }
+
+  /* Crisp scrollable SVG by default on tablet/mobile; user can toggle Fit to Width */
+  .diagram-box:not(.fit-mode) svg { width: auto; max-width: none; min-width: 820px; }
+  .diagram-box.fit-mode svg { width: 100%; max-width: 100%; min-width: 0; }
+}
+
+/* ── Small Tablets & Large Phones (<= 700px) ────────────── */
+@media (max-width: 700px) {
+  .meta-row { flex-direction: column; gap: 4px; }
+  .card-header { flex-direction: column; align-items: stretch; }
+  .card-header > .btn { align-self: flex-start; min-height: 36px; }
+  th, td { padding: 7px 9px; font-size: 12.2px; }
+  .checklist input[type="checkbox"] { width: 18px; height: 18px; }
+  .diagram-box:not(.fit-mode) svg { min-width: 760px; }
+}
+
+/* ── Phones (<= 520px) ──────────────────────────────────── */
+@media (max-width: 520px) {
+  .brand-text { display: none; }
+  .theme-lbl { display: none; }
+  #theme-toggle { padding: 5px 9px; min-width: 38px; }
+  .search-box { max-width: none; }
+  .topbar { gap: 5px 6px; padding-left: 10px; padding-right: 10px; }
+  main.content { padding: 14px 10px calc(64px + env(safe-area-inset-bottom)); }
+  .hero { border-radius: 11px; padding: 16px 14px; }
+  .card { border-radius: 10px; padding: 13px 12px; }
+  .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .day-block { padding: 9px 11px; }
+  .day-block ul, .day-block ol { margin-left: 15px; }
+  .diagram-toolbar { flex-wrap: wrap; }
+  .diagram-box:not(.fit-mode) svg { min-width: 680px; }
+}
+
+/* ── Tiny Phones (<= 340px) ─────────────────────────────── */
+@media (max-width: 340px) {
+  .stat-strip { grid-template-columns: 1fr; }
+}
+
+@media print {
+  .topbar, .sidebar, .sidebar-backdrop, .filter-bar, .copy-btn, #progress-bar, .diagram-toolbar { display: none !important; }
+  .layout { padding-top: 0 !important; }
+  main.content { margin-left: 0 !important; padding: 0 !important; }
+  body { background: #fff !important; color: #000 !important; font-size: 10pt; overflow: visible !important; }
+  .card, details { break-inside: avoid; box-shadow: none !important; }
+  .diagram-box svg { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+}
+
+</style>
+</head>
+<body data-doc-key="opspilot-vol1">
+<div id="progress-bar"></div>
+<header class="topbar">
+  <button type="button" class="btn menu-btn" id="menu-toggle" aria-label="Toggle navigation menu">☰</button>
+  <div class="brand"><span class="brand-dot">OP</span><span class="brand-text">OpsPilot</span></div>
+  <nav class="vol-nav" aria-label="Volumes"><a href="opspilot-vol1-execution-plan.html" class="active">Vol 1 · Execution Plan</a><a href="opspilot-vol2-folder-tree.html" class="">Vol 2 · Folder Tree</a><a href="opspilot-vol3-file-guide.html" class="">Vol 3 · File Guide</a><a href="opspilot-vol4-architecture.html" class="">Vol 4 · Architecture</a><a href="opspilot-vol5-interview-guide.html" class="">Vol 5 · Interview Guide</a></nav>
+  <div class="topbar-actions">
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="global-search" placeholder="Search... (/)" aria-label="Search document" />
+      <button type="button" class="search-clear" id="search-clear" title="Clear">×</button>
+    </div>
+    <button type="button" class="btn" id="theme-toggle" aria-label="Toggle color theme"><span aria-hidden="true">☾</span><span class="theme-lbl"> Dark</span></button>
+  </div>
+</header>
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Section navigation">
+    <div class="sidebar-drawer-head"><strong>Execution Roadmap</strong><button type="button" class="sidebar-close" aria-label="Close menu">×</button></div>
+    <div class="sidebar-meta"><strong>Progress Tracker (Local Storage)</strong><div class="progress-pill"><span>DoDs &amp; Portfolio</span><span id="check-progress-text">0 / 0</span></div><div class="mini-bar"><div id="check-progress-fill"></div></div></div>
+    <div class="sidebar-section-title">Execution Roadmap</div>
+    
+<a href="#top">Overview &amp; Stack</a>
+<a href="#rules">7 Rules &amp; What to Skip</a>
+<a href="#timeline">24-Week Visual Timeline</a>
+<a href="#w0">Week 0: Scaffold &amp; Lock</a>
+<a href="#decisions-starter">24 Locked Decisions</a>
+<a href="#conventions">27 Conventions Lock</a>
+<div class="sidebar-section-title">Phase 1 · Agent Core</div>
+<a href="#w1" class="sub">W1 · IChatClient &amp; Cost</a>
+<a href="#w2" class="sub">W2 · Safe Tools &amp; JSON</a>
+<a href="#w3" class="sub">W3 · Raw Loop &amp; MP1</a>
+<div class="sidebar-section-title">Phase 2 · Agentic RAG</div>
+<a href="#w4" class="sub">W4 · pgvector Hybrid RAG</a>
+<a href="#w5" class="sub">W5 · Verify &amp; Abstain (MP2)</a>
+<a href="#w6" class="sub">W6 · Context &amp; Memory</a>
+<a href="#w7" class="sub">W7 · MAF &amp; Angular SSE</a>
+<div class="sidebar-section-title">Phase 3 · AgentOps</div>
+<a href="#w8" class="sub">W8 · OTel &amp; PII Redact</a>
+<a href="#w9" class="sub">W9 · Golden Set &amp; Recall@K</a>
+<a href="#w10" class="sub">W10 · Cross-Model Judge</a>
+<a href="#w11" class="sub">W11 · CI &amp; Diff Rpt (MP3)</a>
+<div class="sidebar-section-title">Phase 4 · MCP &amp; Durability</div>
+<a href="#w12" class="sub">W12 · C# MCP 2.5 + OAuth</a>
+<a href="#w13" class="sub">W13 · MCP Client (MP4)</a>
+<a href="#w14" class="sub">W14 · Checkpoints &amp; Tests</a>
+<a href="#w15" class="sub">W15 · HITL &amp; Idemp (MP5)</a>
+<a href="#w16" class="sub">W16 · Hardening Buffer</a>
+<div class="sidebar-section-title">Phase 5 · Multi-Agent &amp; Sec</div>
+<a href="#w17" class="sub">W17 · 3-Agent Pipeline</a>
+<a href="#w18" class="sub">W18 · Polly &amp; DLQ Worker</a>
+<a href="#w19" class="sub">W19 · Injection Def (MP6)</a>
+<a href="#w20" class="sub">W20 · RO PG &amp; Sec Rpt</a>
+<div class="sidebar-section-title">Phase 6 · Scale &amp; Launch</div>
+<a href="#w21" class="sub">W21 · Router &amp; Cache</a>
+<a href="#w22" class="sub">W22 · Assemble &amp; Compose</a>
+<a href="#w23" class="sub">W23 · Rate-Limited Deploy</a>
+<a href="#w24" class="sub">W24 · Postmortem &amp; Resume</a>
+<div class="sidebar-section-title">Closing Playbooks</div>
+<a href="#fallbacks">Fallback Paths</a>
+<a href="#portfolio">Portfolio Checklist</a>
+<a href="#post-plan">W25–28 &amp; APFA Pivot</a>
+
+  </aside>
+  <main class="content">
+    <div class="content-inner">
+      
+<section class="hero" id="top">
+  <div class="hero-kicker">Volume 1 of 5 · Master Execution Roadmap · Fluid HTML Edition</div>
+  <h1>OpsPilot — 24-Week Day-by-Day Execution Plan</h1>
+  <p>Zero-restructure, vertical-slice execution guide from Week 0 scaffold to a production-hardened flagship platform. Locked for <strong>.NET 10 LTS</strong>, <strong>MAF 1.29.0 GA</strong>, <strong>MCP C# SDK 2.5.0</strong>, <strong>PostgreSQL 17 + pgvector (Neon Free Tier)</strong>, <strong>Google Gemini &amp; NVIDIA Nemotron</strong>, and <strong>Angular v22.3.4</strong> — with reconciliation fixes baked in and browser-saved DoD checklists.</p>
+  <div class="stat-strip">
+    <div class="stat-card"><div class="k">Duration</div><div class="v">24 Wks (8–10h/wk)</div></div>
+    <div class="stat-card"><div class="k">Phases &amp; MPs</div><div class="v">6 Phases · 6 MPs</div></div>
+    <div class="stat-card"><div class="k">LLM Pair</div><div class="v">Gemini + Nemotron</div></div>
+    <div class="stat-card"><div class="k">Database</div><div class="v">PG17 + pgvector</div></div>
+    <div class="stat-card"><div class="k">Frontend</div><div class="v">Angular v22.3.4</div></div>
+    <div class="stat-card"><div class="k">ADRs Locked</div><div class="v">24 Decisions</div></div>
+  </div>
+</section>
+<div class="filter-bar">
+  <div class="filter-chips">
+    <button type="button" class="chip active" data-filter="all">All Weeks</button>
+    <button type="button" class="chip" data-filter="w0">W0 Setup</button>
+    <button type="button" class="chip" data-filter="p1">P1 (W1–W3)</button>
+    <button type="button" class="chip" data-filter="p2">P2 (W4–W7)</button>
+    <button type="button" class="chip" data-filter="p3">P3 (W8–W11)</button>
+    <button type="button" class="chip" data-filter="p4">P4 (W12–W16)</button>
+    <button type="button" class="chip" data-filter="p5">P5 (W17–W20)</button>
+    <button type="button" class="chip" data-filter="p6">P6 (W21–W24)</button>
+  </div>
+  <div class="filter-actions">
+    <button type="button" class="btn" id="expand-all">Expand</button>
+    <button type="button" class="btn" id="collapse-all">Collapse</button>
+  </div>
+</div>
+
+<section class="doc-section" id="rules" data-searchable="1" data-tags="w0">
+  <h2>1. Operating Rules, Domain Choice &amp; What to Skip</h2>
+  <div class="two-col">
+    <div class="card" style="margin:0"><h3 style="margin-top:0">7 Rules for Using This Plan</h3>
+      <ol style="margin:0;padding-left:18px;font-size:13.2px">
+        <li><strong>One repo only:</strong> <code>OpsPilot</code> — every week adds a vertical slice; zero throwaway demos.</li>
+        <li><strong>Day = 3–4 numbered steps:</strong> Execute in order, verify, commit end of day.</li>
+        <li><strong>Daily evidence:</strong> 1 line in <code>docs/DECISIONS.md</code> + 1 test/log/trace.</li>
+        <li><strong>Weekly interview recall:</strong> 3 Q&amp;As in <code>INTERVIEW_NOTES.md</code> spoken aloud (full answers + counter-Q&amp;As in <a href="opspilot-vol5-interview-guide.html">Vol 5</a>).</li>
+        <li><strong>Never skip “Break it” drills:</strong> Those become your sharpest senior interview stories.</li>
+        <li><strong>If running late:</strong> Drop straight to the Minimum Path line and keep moving.</li>
+        <li><strong>Week 24 output:</strong> Deployed app, CI evals, OTel traces, MCP server, HITL, injection defense, cost/security reports, postmortem, and quantified resume bullets.</li>
+      </ol>
+    </div>
+    <div class="card" style="margin:0"><h3 style="margin-top:0">What to Explicitly SKIP (Saves 100+ Hours)</h3>
+      <ul style="margin:0;padding-left:18px;font-size:13.2px">
+        <li><strong>Model Training / Fine-Tuning:</strong> Skip PyTorch, LoRA, RLHF, backprop math.</li>
+        <li><strong>Legacy / Frozen Stacks:</strong> Skip Semantic Kernel for new agents &amp; AutoGen v0.2 chat patterns.</li>
+        <li><strong>Framework Hopping:</strong> Master .NET primitives + MAF 1.29 GA before touching Python frameworks.</li>
+        <li><strong>Custom HNSW Indexes:</strong> Use mature PostgreSQL <code>pgvector</code> HNSW + <code>tsvector</code> GIN.</li>
+        <li><strong>Premature Abstraction:</strong> Build concrete <strong>Vendor / Procurement &amp; Support Ops</strong> now; pivot to APFA/union ops only after stakeholder pilot approval.</li>
+      </ul>
+    </div>
+  </div>
+  <h3>Verified Late-2026 Stack Baseline (Checked Dec 24, 2026)</h3>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Layer</th><th>Locked Choice</th><th>Version / Slug</th><th>Notes</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Runtime / SDK</strong></td><td>.NET 10 LTS</td><td><code>10.0.x</code> (thru Nov 2028)</td><td>Keep <code>InvariantGlobalization=false</code> for Npgsql.</td></tr>
+      <tr><td><strong>AI Abstractions</strong></td><td><code>Microsoft.Extensions.AI</code></td><td><code>11.1.0</code></td><td><code>IChatClient</code> + <code>DelegatingChatClient</code> middleware.</td></tr>
+      <tr><td><strong>Agent Framework</strong></td><td><code>Microsoft.Agents.AI</code></td><td><code>1.29.0</code> GA</td><td><code>.Workflows</code>, <code>.OpenAI</code> (<code>.Hosting</code> preview).</td></tr>
+      <tr><td><strong>MCP SDK</strong></td><td><code>ModelContextProtocol.AspNetCore</code></td><td><code>2.5.0</code></td><td>Streamable HTTP + <code>.Extensions.{Tasks,Skills,Apps}</code>.</td></tr>
+      <tr><td><strong>Primary LLM</strong></td><td>Google Gemini API</td><td><code>gemini-3.8-flash</code> / <code>gemini-4-neon</code></td><td><code>gemini-4-argon</code> deprecated Dec 15, 2026. Config-driven!</td></tr>
+      <tr><td><strong>Secondary / Judge</strong></td><td>NVIDIA Nemotron NIM</td><td><code>nemotron-3.5-lightning-30b-a3b</code>, <code>super-vl-120b-a12b</code>, <code>decision-8b</code></td><td>OpenAI-compatible at <code>build.nvidia.com</code>; eliminates judge self-bias.</td></tr>
+      <tr><td><strong>Embeddings</strong></td><td><code>gemini-embedding-2</code></td><td>768 / 1536 / 3072 auto-norm</td><td>Text $0.20/1M paid + free tier; incompatible with 001.</td></tr>
+      <tr><td><strong>Local Dev LLM</strong></td><td>Ollama + <code>OllamaSharp</code></td><td>Latest 5.x</td><td>Replaces deprecated <code>M.E.AI.Ollama</code>.</td></tr>
+      <tr><td><strong>Database &amp; Vector</strong></td><td>PostgreSQL 17 + <code>pgvector</code></td><td>Neon Free Tier + <code>pgvector:pg17</code></td><td><code>Npgsql.EF 10.x</code> + <code>Pgvector.EF 0.3.0</code>.</td></tr>
+      <tr><td><strong>Frontend UI</strong></td><td>Angular</td><td><strong><code>v22.3.4</code></strong></td><td>Standalone, Signals, zoneless, <code>withViewTransitions()</code>, <code>http.query()</code>.</td></tr>
+      <tr><td><strong>Test Stack</strong></td><td>xUnit + Testcontainers</td><td><code>AwesomeAssertions</code> / <code>Shouldly</code></td><td>Apache 2.0 (avoids FluentAssertions v8 commercial license).</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc-section" id="timeline">
+  <h2>2. 24-Week Visual Execution Timeline</h2>
+  <div class="diagram-box">
+<svg viewBox="0 0 1260 250" width="1260" height="250" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OpsPilot 24-Week Execution Timeline">
+  <style>
+    .t-lbl { font-family: -apple-system, Segoe UI, sans-serif; font-size: 11px; fill: var(--text-muted); font-weight: 700; }
+    .t-ttl { font-family: -apple-system, Segoe UI, sans-serif; font-size: 12px; fill: #fff; font-weight: 800; }
+    .t-sub { font-family: Consolas, monospace; font-size: 9.8px; fill: rgba(255,255,255,.92); }
+    .t-mp { font-family: -apple-system, Segoe UI, sans-serif; font-size: 10px; fill: var(--text); font-weight: 700; }
+    .t-grid { stroke: var(--border); stroke-width: 1; stroke-dasharray: 3,3; }
+  </style>
+  <text x="20" y="24" class="t-lbl">W0</text><text x="80" y="24" class="t-lbl">W1–W3</text><text x="235" y="24" class="t-lbl">W4–W7</text>
+  <text x="435" y="24" class="t-lbl">W8–W11</text><text x="645" y="24" class="t-lbl">W12–W16</text><text x="880" y="24" class="t-lbl">W17–W20</text><text x="1080" y="24" class="t-lbl">W21–W24</text>
+  <line x1="65" y1="32" x2="65" y2="215" class="t-grid"/><line x1="220" y1="32" x2="220" y2="215" class="t-grid"/><line x1="420" y1="32" x2="420" y2="215" class="t-grid"/>
+  <line x1="620" y1="32" x2="620" y2="215" class="t-grid"/><line x1="860" y1="32" x2="860" y2="215" class="t-grid"/><line x1="1060" y1="32" x2="1060" y2="215" class="t-grid"/>
+  <rect x="14" y="42" width="46" height="58" rx="7" fill="#334155"/><text x="37" y="68" text-anchor="middle" class="t-ttl">W0</text><text x="37" y="84" text-anchor="middle" class="t-sub">Setup</text>
+  <rect x="70" y="42" width="144" height="58" rx="7" fill="#0f766e"/><text x="142" y="65" text-anchor="middle" class="t-ttl">Phase 1: Core Loop</text><text x="142" y="83" text-anchor="middle" class="t-sub">IChatClient·Tools·Stall</text>
+  <rect x="226" y="42" width="188" height="58" rx="7" fill="#0369a1"/><text x="320" y="65" text-anchor="middle" class="t-ttl">Phase 2: Agentic RAG</text><text x="320" y="83" text-anchor="middle" class="t-sub">pgvector·Verify·MAF·SSE</text>
+  <rect x="426" y="42" width="188" height="58" rx="7" fill="#3730a3"/><text x="520" y="65" text-anchor="middle" class="t-ttl">Phase 3: AgentOps</text><text x="520" y="83" text-anchor="middle" class="t-sub">OTel·Recall@K·Judge·CI</text>
+  <rect x="626" y="42" width="228" height="58" rx="7" fill="#6d28d9"/><text x="740" y="65" text-anchor="middle" class="t-ttl">Phase 4: MCP &amp; Durability</text><text x="740" y="83" text-anchor="middle" class="t-sub">MCP 2.5·OAuth·Ckpt·HITL</text>
+  <rect x="866" y="42" width="188" height="58" rx="7" fill="#be123c"/><text x="960" y="65" text-anchor="middle" class="t-ttl">Phase 5: Multi-Agent/Sec</text><text x="960" y="83" text-anchor="middle" class="t-sub">3-Role·Polly·Inject·RO PG</text>
+  <rect x="1066" y="42" width="180" height="58" rx="7" fill="#047857"/><text x="1156" y="65" text-anchor="middle" class="t-ttl">Phase 6: Scale &amp; Launch</text><text x="1156" y="83" text-anchor="middle" class="t-sub">Router·Cache·Deploy·RCA</text>
+  <line x1="14" y1="138" x2="1246" y2="138" stroke="#64748b" stroke-width="2"/>
+  <circle cx="195" cy="138" r="8" fill="#0f766e"/><text x="195" y="162" text-anchor="middle" class="t-mp">MP1 (W3)</text><text x="195" y="176" text-anchor="middle" class="t-lbl">Raw C# Loop</text>
+  <circle cx="315" cy="138" r="8" fill="#0369a1"/><text x="315" y="162" text-anchor="middle" class="t-mp">MP2 (W5)</text><text x="315" y="176" text-anchor="middle" class="t-lbl">Verify/Abstain</text>
+  <circle cx="595" cy="138" r="8" fill="#3730a3"/><text x="595" y="162" text-anchor="middle" class="t-mp">MP3 (W11)</text><text x="595" y="176" text-anchor="middle" class="t-lbl">CI + Diff Rpt</text>
+  <circle cx="715" cy="138" r="8" fill="#6d28d9"/><text x="715" y="162" text-anchor="middle" class="t-mp">MP4 (W13)</text><text x="715" y="176" text-anchor="middle" class="t-lbl">2-Server MCP</text>
+  <circle cx="805" cy="138" r="8" fill="#6d28d9"/><text x="805" y="162" text-anchor="middle" class="t-mp">MP5 (W15)</text><text x="805" y="176" text-anchor="middle" class="t-lbl">HITL Crash Test</text>
+  <circle cx="995" cy="138" r="8" fill="#be123c"/><text x="995" y="162" text-anchor="middle" class="t-mp">MP6 (W19)</text><text x="995" y="176" text-anchor="middle" class="t-lbl">10/10 Adv Sec</text>
+  <circle cx="1225" cy="138" r="9" fill="#047857"/><text x="1212" y="162" text-anchor="middle" class="t-mp">FLAGSHIP</text><text x="1212" y="176" text-anchor="middle" class="t-lbl">W24 Launch</text>
+  <rect x="14" y="196" width="1232" height="36" rx="7" fill="var(--surface-2)" stroke="var(--border)"/>
+  <text x="630" y="219" text-anchor="middle" class="t-lbl">Primary: Google Gemini (gemini-4-neon / gemini-3.8-flash / gemini-embedding-2)  •  Secondary/Router/Judge: NVIDIA Nemotron NIM  •  DB: PG17 + pgvector (Neon)  •  UI: Angular v22.3.4</text>
+</svg>
+<div class="diagram-caption">6-phase roadmap with all 6 Mini-Project verification gates (MP1–MP6).</div></div>
+</section>
+
+<section class="doc-section" id="w0" data-searchable="1" data-tags="w0">
+  <h2>3. Week 0 — Scaffold &amp; Reconciliation Lock (Before Week 1!)</h2>
+  <div class="callout crit"><strong>Hard Gate:</strong> Do NOT start Week 1 until all 12 <code>EntityConfigurations</code>, <code>ITenantScoped</code> + <code>ITenantProvider</code> + <code>ISecurityEventLogger</code>, <code>OpsPilot.IntegrationTests</code>, and all 24 <code>DECISIONS.md</code> entries are committed.</div>
+  <div class="code-block"><div class="code-head"><span>batch</span><button type="button" class="copy-btn">Copy</button></div><pre><code>@echo off
+mkdir OpsPilot &amp;&amp; cd OpsPilot
+dotnet new sln -n OpsPilot --format sln
+dotnet new gitignore &amp;&amp; dotnet new editorconfig
+
+:: 9 src projects + 3 test projects (incl. OpsPilot.IntegrationTests)
+dotnet new classlib -n OpsPilot.Core          -o src\OpsPilot.Core
+dotnet new classlib -n OpsPilot.AI            -o src\OpsPilot.AI
+dotnet new classlib -n OpsPilot.RAG           -o src\OpsPilot.RAG
+dotnet new web      -n OpsPilot.Mcp.Server    -o src\OpsPilot.Mcp.Server
+dotnet new classlib -n OpsPilot.Agent         -o src\OpsPilot.Agent
+dotnet new classlib -n OpsPilot.Durability    -o src\OpsPilot.Durability
+dotnet new classlib -n OpsPilot.Observability -o src\OpsPilot.Observability
+dotnet new classlib -n OpsPilot.Security      -o src\OpsPilot.Security
+dotnet new web      -n OpsPilot.Api           -o src\OpsPilot.Api
+dotnet new xunit    -n OpsPilot.UnitTests     -o tests\OpsPilot.UnitTests
+dotnet new xunit    -n OpsPilot.IntegrationTests -o tests\OpsPilot.IntegrationTests
+dotnet new xunit    -n OpsPilot.Evals.Tests   -o tests\OpsPilot.Evals.Tests
+
+:: Clean Architecture Project References (Zero cycles!)
+dotnet add src\OpsPilot.Observability reference src\OpsPilot.Core
+dotnet add src\OpsPilot.Security      reference src\OpsPilot.Core src\OpsPilot.Observability
+dotnet add src\OpsPilot.AI            reference src\OpsPilot.Core src\OpsPilot.Observability
+dotnet add src\OpsPilot.RAG           reference src\OpsPilot.Core src\OpsPilot.AI src\OpsPilot.Security
+dotnet add src\OpsPilot.Durability    reference src\OpsPilot.Core src\OpsPilot.Observability
+dotnet add src\OpsPilot.Agent         reference src\OpsPilot.Core src\OpsPilot.AI src\OpsPilot.RAG src\OpsPilot.Durability src\OpsPilot.Security src\OpsPilot.Observability
+dotnet add src\OpsPilot.Api           reference src\OpsPilot.Agent src\OpsPilot.Durability src\OpsPilot.Observability src\OpsPilot.Security
+dotnet add src\OpsPilot.Mcp.Server    reference src\OpsPilot.Core src\OpsPilot.Security src\OpsPilot.Observability
+
+:: Angular v22.3.4 standalone app
+mkdir ui &amp;&amp; cd ui &amp;&amp; call ng new opspilot-ui --routing --style=scss --standalone --skip-git --defaults &amp;&amp; cd ..
+
+:: Init local secrets
+dotnet user-secrets init --project src\OpsPilot.Api
+dotnet user-secrets init --project src\OpsPilot.Mcp.Server</code></pre></div>
+  <div class="two-col">
+    <div><h4><code>Directory.Build.props</code></h4><div class="code-block"><div class="code-head"><span>xml</span><button type="button" class="copy-btn">Copy</button></div><pre><code>&lt;Project&gt;
+  &lt;PropertyGroup&gt;
+    &lt;TargetFramework&gt;net10.0&lt;/TargetFramework&gt;
+    &lt;Nullable&gt;enable&lt;/Nullable&gt;
+    &lt;ImplicitUsings&gt;enable&lt;/ImplicitUsings&gt;
+    &lt;TreatWarningsAsErrors&gt;true&lt;/TreatWarningsAsErrors&gt;
+    &lt;LangVersion&gt;latest&lt;/LangVersion&gt;
+    &lt;EnforceCodeStyleInBuild&gt;true&lt;/EnforceCodeStyleInBuild&gt;
+    &lt;InvariantGlobalization&gt;false&lt;/InvariantGlobalization&gt;
+  &lt;/PropertyGroup&gt;
+&lt;/Project&gt;</code></pre></div></div>
+    <div><h4><code>NuGet.config</code></h4><div class="code-block"><div class="code-head"><span>xml</span><button type="button" class="copy-btn">Copy</button></div><pre><code>&lt;?xml version=&quot;1.0&quot; encoding=&quot;utf-8&quot;?&gt;
+&lt;configuration&gt;
+  &lt;packageSources&gt;
+    &lt;clear /&gt;
+    &lt;add key=&quot;nuget.org&quot; value=&quot;https://api.nuget.org/v3/index.json&quot; /&gt;
+  &lt;/packageSources&gt;
+&lt;/configuration&gt;</code></pre></div></div>
+  </div>
+  <h4><code>appsettings.json</code> Model Baseline (No Secrets!)</h4>
+  <div class="code-block"><div class="code-head"><span>json</span><button type="button" class="copy-btn">Copy</button></div><pre><code>{
+  &quot;Ai&quot;: {
+    &quot;Provider&quot;: &quot;gemini&quot;,
+    &quot;Gemini&quot;: {
+      &quot;BaseUrl&quot;: &quot;https://generativelanguage.googleapis.com/v1beta/openai/&quot;,
+      &quot;Model&quot;: &quot;gemini-3.8-flash&quot;,
+      &quot;ReasoningModel&quot;: &quot;gemini-4-neon&quot;,
+      &quot;EmbeddingModel&quot;: &quot;gemini-embedding-2&quot;,
+      &quot;EmbeddingDimensions&quot;: 768
+    },
+    &quot;Nemotron&quot;: {
+      &quot;BaseUrl&quot;: &quot;https://integrate.api.nvidia.com/v1&quot;,
+      &quot;FastModel&quot;: &quot;nvidia/nemotron-3.5-lightning-30b-a3b&quot;,
+      &quot;JudgeModel&quot;: &quot;nvidia/nemotron-3.5-super-vl-120b-a12b&quot;,
+      &quot;RouterClassifierModel&quot;: &quot;nvidia/nemotron-3.5-decision-8b&quot;
+    },
+    &quot;Ollama&quot;: { &quot;BaseUrl&quot;: &quot;http://localhost:11434&quot;, &quot;Model&quot;: &quot;llama3.2&quot; }
+  },
+  &quot;Budgets&quot;: { &quot;MaxSteps&quot;: 8, &quot;MaxTokens&quot;: 24000, &quot;MaxCostUsdPerRun&quot;: 0.10, &quot;DailyGlobalUsdCap&quot;: 2.00 },
+  &quot;Abstention&quot;: { &quot;MinCosineSimilarity&quot;: 0.35, &quot;MinVerifierConfidence&quot;: 0.70 }
+}</code></pre></div>
+</section>
+
+<section class="doc-section" id="decisions-starter" data-searchable="1" data-tags="w0">
+  <h2>4. Paste-Ready <code>docs/DECISIONS.md</code> (24 Locked ADRs)</h2>
+  <details open><summary><span>Expand / Copy All 24 Reconciled Architectural Decisions</span><span class="badge added">24 ADRs</span></summary><div class="det-body"><div class="code-block"><div class="code-head"><span>markdown</span><button type="button" class="copy-btn">Copy</button></div><pre><code># Decision Log (OpsPilot — Locked W0 Baseline, Dec 24, 2026)
+
+1.  2026-12-24 — DB: PostgreSQL 17 + pgvector (Neon Free Tier) over SQL Server (zero license, HNSW + tsvector GIN, RO roles, serverless branching).
+2.  2026-12-24 — LLMs: Google Gemini (primary) + NVIDIA Nemotron NIM (secondary/router/judge) + Ollama local offline.
+3.  2026-12-24 — Baseline: .NET 10 LTS, M.E.AI 11.1.0, MAF 1.29.0 GA, MCP C# SDK 2.5.0, Pgvector.EF 0.3.0, Angular v22.3.4.
+4.  2026-12-24 — Entity/Record Split: *Entity in Durability/Data/Entities; pure domain records in feature folders.
+5.  2026-12-24 — Schema Ownership: platform.* is EF-managed exclusively; ops.* is raw SQL only (01-ops-schema.sql + 02-ops-seed.sql).
+6.  2026-12-24 — ITenantScoped + ITenantProvider in OpsPilot.Core/Contracts; instance-bound filter + SaveChangesAsync guard in OpsPilotDbContext.
+7.  2026-12-24 — DocumentHash stored on DocumentEntity (no DocumentIngestEntity); UNIQUE(tenant_id, document_hash) + idx(tenant_id, doc_name, is_active).
+8.  2026-12-24 — Mcp.Server async tasks use independent ops.mcp_tasks table via raw Npgsql (not Api/platform.agent_runs).
+9.  2026-12-24 — Background Runs: POST /runs?async=true -&gt; Channel&lt;QueuedRun&gt; -&gt; RunBackgroundWorker w/ IServiceScopeFactory + BeginScope(tenantId).
+10. 2026-12-24 — RAG reads PG via raw Npgsql (PgVectorSearchRepository); writes go via IDocumentStore -&gt; PgDocumentStore (Durability).
+11. 2026-12-24 — RAG -&gt; Security ref kept so SearchDocumentsTool wraps retrieved chunks via UntrustedContentWrapper.
+12. 2026-12-24 — Mcp.Server refs Core + Security (PgQueryValidator) + Observability only — never Durability or Agent.
+13. 2026-12-24 — ReadOnlyPgTool uses raw Npgsql + RO connection string (no Durability / OpsPilotDbContext ref).
+14. 2026-12-24 — Session Store: ISessionStore in Core; InMemorySessionStore in Agent/Maf (W7); PgSessionStore in Durability (W14).
+15. 2026-12-24 — All 12 platform.* entities implement ITenantScoped and have 12 explicit IEntityTypeConfiguration&lt;T&gt; classes.
+16. 2026-12-24 — Critical Constraints: Checkpoint UNIQUE(tenant,run,step); Document UNIQUE(tenant,hash); Cache PK(tenant,key); Idemp PK(key); Approval xmin.
+17. 2026-12-24 — ISecurityEventLogger in Core/Contracts -&gt; PgSecurityEventLogger in Durability/Security (writes platform.security_events).
+18. 2026-12-24 — PromptLoader ships in W3 (not W21), preserves SKILL.md YAML frontmatter, stamps SHA-256 onto OTel &amp; cache keys.
+19. 2026-12-24 — Judge model != Agent model always (Gemini evaluates Nemotron runs or vice versa).
+20. 2026-12-24 — ApprovalExpiryWorker sweeps every 30s using explicit IgnoreQueryFilters() across tenants.
+21. 2026-12-24 — AgentSession sliding expiry checked on-demand (deleted on load if expired).
+22. 2026-12-24 — Golden set: 30 cases (expected_chunks + failure_tag_if_fails) at W9 + 10+ adversarial cases at W19.
+23. 2026-12-24 — Testing split: UnitTests (offline) + IntegrationTests (Testcontainers pgvector:pg17) + Evals.Tests (CI gates).
+24. 2026-12-24 — Neon connections: pooled URL at runtime, direct (unpooled) URL for dotnet ef database update DDL.</code></pre></div></div></details>
+</section>
+
+<section class="doc-section" id="conventions" data-searchable="1" data-tags="w0">
+  <h2>5. 27 Engineering Conventions Lock</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>#</th><th>Rule</th><th>#</th><th>Rule</th></tr></thead>
+    <tbody>
+      <tr><td>1</td><td>Namespace = folder path.</td><td>15</td><td><code>ops.*</code> seeded only via SQL, never EF.</td></tr>
+      <tr><td>2</td><td>One public type per file, filename = type name.</td><td>16</td><td><code>platform.*</code> tables snake_case plural.</td></tr>
+      <tr><td>3</td><td>Prompts live in <code>prompts/</code> (never inline &gt; 20 lines).</td><td>17</td><td><code>TenantId</code> is <code>string</code>, never <code>int</code>.</td></tr>
+      <tr><td>4</td><td>Secrets in user-secrets / GitHub Secrets only.</td><td>18</td><td><code>IdempotencyKey</code> is hex SHA-256 <code>string</code>.</td></tr>
+      <tr><td>5</td><td>Every week adds &ge;1 green test.</td><td>19</td><td><code>ChunkId</code> is stable SHA-256 <code>string</code>.</td></tr>
+      <tr><td>6</td><td>OTel span names = <code>domain.action</code>.</td><td>20</td><td><code>RunId</code> / <code>CorrelationId</code> is always <code>Guid</code>.</td></tr>
+      <tr><td>7</td><td>Structured logs always carry <code>RunId</code> + <code>Step</code>.</td><td>21</td><td>1:1 CallId pairing checked pre-LLM by <code>FunctionCallPairValidator</code>.</td></tr>
+      <tr><td>8</td><td>Every doc in <code>docs/</code> linked from <code>README.md</code> by W24.</td><td>22</td><td><strong><code>[Idempotent]</code> on EVERY write tool</strong>; add <code>[RequiresApproval]</code> on high-risk writes.</td></tr>
+      <tr><td>9</td><td>No new top-level folder after W0 without ADR.</td><td>23</td><td>All 12 entities implement <code>ITenantScoped</code> (reflection test).</td></tr>
+      <tr><td>10</td><td>Keep PRs atomic; track <code>.mp4</code> via Git LFS.</td><td>24</td><td>All 12 entities have explicit <code>IEntityTypeConfiguration&lt;T&gt;</code>.</td></tr>
+      <tr><td>11</td><td><code># v&lt;n&gt;</code> header in prompts (preserve YAML in SKILL.md).</td><td>25</td><td>Eval tests tagged <code>Category=Smoke|Full|Security</code>.</td></tr>
+      <tr><td>12</td><td>Atomic PK idempotency claim pre-write (never check-then-insert).</td><td>26</td><td><code>Mcp.Server</code> binds <code>tenant_id</code> strictly from JWT claims.</td></tr>
+      <tr><td>13</td><td>Never swallow caller <code>CancellationToken</code> in tool wrappers.</td><td>27</td><td><code>PromptLoader</code> ships at <strong>W3</strong> (not W21) with SHA-256 hash.</td></tr>
+      <tr><td>14</td><td>Judge model &ne; Agent model always (Gemini ↔ Nemotron).</td><td>—</td><td>Enforced automatically by <code>ArchitectureRulesTests.cs</code>.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+<div class="phase-banner" id="phase-1"><div class="p-label">Phase 1 · Weeks 1–3</div><h2>Agent Core — Framework-Free Primitives</h2><p>Ships: Model-agnostic IChatClient wrapping Google Gemini &amp; NVIDIA Nemotron (+ Ollama local), streaming/non-streaming cost telemetry, validated safe tools, raw ReAct loop, parallel execution, hard budgets, and SHA-256 stall detection.</p></div>
+<article class="card" id="w1" data-searchable="1" data-tags="p1 w1">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 1</span> <span class="badge primary">P1</span> <span class="badge ">8–10 hrs</span></div>
+      <h3 class="card-title">Model-Agnostic Chat Client + Gemini &amp; Nemotron Cost Telemetry</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Swap between Google Gemini, NVIDIA Nemotron, and local Ollama via appsettings.json with zero business-code changes and exact per-call USD + latency logs.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w1">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> <code>Microsoft.Extensions.AI 11.1.0</code>, <code>Microsoft.Extensions.AI.OpenAI</code>, <code>OllamaSharp</code>, <code>Serilog.AspNetCore</code></span>
+    <span><strong>Key Files:</strong> <code>OpsPilot.AI/Middleware/CostTrackingHandler.cs</code>, <code>Pricing/PricingTable.cs</code>, <code>Pricing/pricing.json</code>, <code>Registration/ChatClientFactory.cs</code>, <code>OpsPilot.Api/Program.cs</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — First call through IChatClient (Google Gemini) </div><ul><li>Store <code>Ai:Gemini:ApiKey</code> and <code>Ai:Nemotron:ApiKey</code> in <code>dotnet user-secrets</code> (never commit keys into Git).</li><li>Configure <code>Ai:Gemini:BaseUrl</code> and <code>Ai:Gemini:Model</code> (<code>gemini-3.8-flash</code> or <code>gemini-4-neon</code>; note <code>gemini-4-argon</code> was deprecated Dec 15, 2026).</li><li>Register <code>IChatClient</code> in <code>Program.cs</code> and add temporary <code>GET /diag/hello</code> calling <code>GetResponseAsync("ping")</code>.</li></ul><div style="font-size:12.4px;color:var(--text-muted);margin-top:4px"><strong>Why / Failure Mode:</strong> Provider-agnostic IChatClient shields business code from rapid model deprecations and pricing shifts.</div><div class="code-block"><div class="code-head"><span>bash</span><button type="button" class="copy-btn">Copy</button></div><pre><code>dotnet user-secrets set &quot;Ai:Gemini:ApiKey&quot; &quot;YOUR_KEY&quot; --project src\OpsPilot.Api
+dotnet user-secrets set &quot;Ai:Nemotron:ApiKey&quot; &quot;YOUR_KEY&quot; --project src\OpsPilot.Api</code></pre></div><div class="verify-line">✓ Verify: Serilog prints response text + ModelId with zero Google/NVIDIA SDK types in API code.</div></div><div class="day-block"><div class="day-head">D2 — Multi-provider switching (Gemini | Nemotron | Ollama) </div><ul><li>Create <code>ChatClientFactory.cs</code> switching on <code>Ai:Provider</code>: <code>gemini</code>, <code>nemotron</code> (<code>https://integrate.api.nvidia.com/v1</code>), and <code>ollama</code> (via <code>OllamaSharp</code>).</li><li>Register keyed DI services (<code>"primary"</code> = Gemini, <code>"fast"</code> = Nemotron) upfront so W10 judging and W21 routing require zero refactoring.</li><li>Log exact tested slugs from Google AI Studio &amp; <code>build.nvidia.com</code> inside <code>docs/DECISIONS.md</code> along with NVIDIA NIM rate/free-endpoint quotas.</li></ul><div class="verify-line">✓ Verify: Flipping Ai:Provider returns valid completions through the identical endpoint.</div></div><div class="day-block"><div class="day-head">D3 — PricingTable + CostTrackingHandler (non-streaming) </div><ul><li>Create <code>pricing.json</code> with <code>effectiveDate</code> and per-1M token rates (<code>inputPer1M</code>, <code>outputPer1M</code>, <code>cachedInputPer1M</code>) for Gemini &amp; Nemotron ($0.00 marker for local Ollama / free NIM dev endpoints).</li><li>Subclass <code>DelegatingChatClient</code>; measure latency with <code>Stopwatch</code>; resolve model via <code>response.ModelId ?? options?.ModelId ?? "unknown"</code>.</li><li>Log <code>llm.call model={Model} streaming=false in={In} out={Out} cached={Cached} usd={Usd} ms={Ms}</code>.</li></ul><div style="font-size:12.4px;color:var(--text-muted);margin-top:4px"><strong>Why / Failure Mode:</strong> options?.ModelId is often null when bound inside the client constructor — preferring response.ModelId prevents silent $0 logs.</div><div class="verify-line">✓ Verify: CostTrackingHandlerTests verifies exact USD arithmetic against synthetic UsageDetails offline.</div></div><div class="day-block"><div class="day-head">D4 — Streaming usage aggregation </div><ul><li>Override <code>GetStreamingResponseAsync</code> with <code>[EnumeratorCancellation]</code>.</li><li>Inspect chunks for <code>UsageContent</code> and save the final non-null <code>UsageDetails</code> payload (verify property names in M.E.AI 11.1.0 IntelliSense).</li><li>Confirm stream usage reporting option is enabled where required by OpenAI-compat providers.</li></ul><div class="verify-line">✓ Verify: Streaming and non-streaming runs of the same prompt log matching token counts and USD.</div></div><div class="day-block break-day"><div class="day-head">D5 — Break-it drill + weekly recall <span class="badge crit">BREAK IT DRILL</span></div><ul><li>Run Gemini then Nemotron; verify identical Serilog JSON shape.</li><li>Delete streaming <code>UsageContent</code> capture temporarily, watch <code>in=null out=null usd=0</code>, restore and lock with regression unit test.</li><li>Append 1 line to <code>DECISIONS.md</code> + 3 Q&amp;As to <code>INTERVIEW_NOTES.md</code>.</li></ul><div class="verify-line">✓ Verify: Two comparable log lines archived + regression unit test green.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w1-d1" data-save-id="w1-dod-1" /><label for="w1-d1">CostTrackingHandler logs latency, in/out/cached tokens, and USD for BOTH streaming &amp; non-streaming calls.</label></li><li><input type="checkbox" id="w1-d2" data-save-id="w1-dod-2" /><label for="w1-d2">Provider switches cleanly across gemini, nemotron, and ollama via appsettings.json.</label></li><li><input type="checkbox" id="w1-d3" data-save-id="w1-dod-3" /><label for="w1-d3">Keyed DI ('primary' &amp; 'fast') ready for W10 cross-model judge and W21 routing.</label></li><li><input type="checkbox" id="w1-d4" data-save-id="w1-dod-4" /><label for="w1-d4">CostTrackingHandlerTests passes offline in &lt;1s.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>How do you abstract multiple LLM providers without leaking vendor SDKs?</li><li>Why does DelegatingChatClient mirror HttpMessageHandler?</li><li>What breaks with streaming usage metadata across OpenAI-compatible endpoints?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1–D3 only; defer D4/D5 to Week 2 D1.<br/>
+        <strong>Evidence artifact:</strong> Two Serilog lines (Gemini + Nemotron) showing identical {model, in, out, cached, usd, ms} shape.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w2" data-searchable="1" data-tags="p1 w2">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 2</span> <span class="badge primary">P1</span> <span class="badge ">8–10 hrs</span></div>
+      <h3 class="card-title">Tool Calling, Strict Validation &amp; Structured Outputs</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Tools are strongly typed, validated before execution, and fail safely with structured JSON errors the model can self-correct on — while respecting caller cancellation.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w2">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> <code>FluentValidation</code>, <code>System.ComponentModel.DataAnnotations</code></span>
+    <span><strong>Key Files:</strong> <code>Core/Safety/SafeToolExecutor.cs</code>, <code>AI/Structured/{StructuredOutputHelper,JsonRepairFallback}.cs</code>, <code>UnitTests/Core/SafeToolExecutorTests.cs</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — First typed tool with [Description] semantics </div><ul><li>Write <code>GetInvoiceEstimateAsync(DateOnly billingDate, InvoiceRegion region, string vendorCode)</code> with explicit <code>[Description]</code> attributes on method, params, and enums.</li><li>Wrap via <code>AIFunctionFactory.Create(...)</code> and inspect generated JSON Schema.</li><li>Test tool-call emission on BOTH Gemini and Nemotron — compare arg accuracy and enum adherence.</li></ul><div style="font-size:12.4px;color:var(--text-muted);margin-top:4px"><strong>Why / Failure Mode:</strong> Tool schemas + [Description] attributes are the model's API contract; vague docs cause wrong types and hallucinated params.</div><div class="verify-line">✓ Verify: Both models emit valid FunctionCallContent with ISO date and enum values.</div></div><div class="day-block"><div class="day-head">D2 — Typed DTOs + FluentValidation pre-flight gate </div><ul><li>Create <code>record GetInvoiceEstimateRequest(...)</code> with FluentValidation (<code>^VND-\d{3}$</code>, bounded date range).</li><li>Run validator <em>before</em> executing tool body; return concise field-level correction hints.</li></ul><div class="verify-line">✓ Verify: vendorCode='ABC' rejected pre-execution with 'Expected format VND-123'.</div></div><div class="day-block"><div class="day-head">D3 — SafeToolExecutor (CancellationToken-safe!) </div><ul><li>Wrap <code>AIFunction.InvokeAsync</code> with an internal linked timeout <code>CancellationTokenSource</code>.</li><li>Catch <code>ArgumentException</code>, <code>ValidationException</code>, <code>HttpRequestException</code>, and internal timeout <code>OperationCanceledException</code> <strong>ONLY when <code>!callerCt.IsCancellationRequested</code></strong>.</li><li>Return JSON string <code>{"status":"error","code":"...","message":"...","retryable":true|false}</code>. Always re-throw caller cancellations!</li></ul><div style="font-size:12.4px;color:var(--text-muted);margin-top:4px"><strong>Why / Failure Mode:</strong> Blindly catching TaskCanceledException traps closed browser tabs in runaway token loops!</div><div class="verify-line">✓ Verify: Unit tests prove forced timeout returns JSON error, while cancelling callerCt aborts immediately.</div></div><div class="day-block"><div class="day-head">D4 — Strict structured outputs + FinishReason guard </div><ul><li>Build <code>StructuredOutputHelper.cs</code> using <code>ChatResponseFormat.ForJsonSchema&lt;T&gt;()</code> with <code>RespectNullableAnnotations=true</code> and <code>UnmappedMemberHandling=Disallow</code>.</li><li>Check <code>FinishReason</code> (reject truncated/refused outputs) and run <code>FluentValidation</code> post-deserialization (JSON schema proves syntax, NOT semantics!).</li><li>Optional stretch: add <code>JsonRepairFallback.cs</code> for one logged repair attempt on small Nemotron models.</li></ul><div class="verify-line">✓ Verify: Validates InvoiceAuditSummary DTO and rejects negative totals cleanly.</div></div><div class="day-block break-day"><div class="day-head">D5 — Break-it drill: self-correction trace <span class="badge crit">BREAK IT DRILL</span></div><ul><li>Send <em>"Check estimate for Acme last Tuesday"</em> to strict <code>YYYY-MM-DD</code> / <code>VND-123</code> tool.</li><li>Capture Turn 1 validation error JSON → Turn 2 corrected call across Gemini vs Nemotron.</li></ul><div class="verify-line">✓ Verify: Trace archived showing error -> self-corrected retry without HTTP 500.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w2-d1" data-save-id="w2-dod-1" /><label for="w2-d1">SafeToolExecutor returns structured JSON errors on tool faults and re-throws caller CancellationToken.</label></li><li><input type="checkbox" id="w2-d2" data-save-id="w2-dod-2" /><label for="w2-d2">2 [Description]-annotated enums + 1 DateOnly param exercised.</label></li><li><input type="checkbox" id="w2-d3" data-save-id="w2-dod-3" /><label for="w2-d3">StructuredOutputHelper checks FinishReason + runs FluentValidation.</label></li><li><input type="checkbox" id="w2-d4" data-save-id="w2-dod-4" /><label for="w2-d4">SafeToolExecutorTests passes incl. caller-CT pass-through test.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>Why do typed schemas + [Description] beat long system prompts?</li><li>Strict JSON schema vs free-text parsing — what does schema still NOT guarantee?</li><li>Why must SafeToolExecutor distinguish internal tool timeout from caller CancellationToken?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1–D3; defer D4 structured output helper to W3 D1.<br/>
+        <strong>Evidence artifact:</strong> Trace log: ambiguous prompt -> validation error JSON -> self-corrected Turn 2.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w3" data-searchable="1" data-tags="p1 w3">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 3</span> <span class="badge primary">P1</span> <span class="badge ">9–10 hrs</span></div>
+      <h3 class="card-title">Raw Decision Loop, Budgets, Stall Detection &amp; PromptLoader</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Own every line of the ReAct while-loop before adopting MAF in Week 7 — plus bring PromptLoader forward so system prompts carry SHA-256 provenance from day one.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w3">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> Zero orchestration frameworks — pure <code>OpsPilot.Core</code> + <code>OpsPilot.AI</code></span>
+    <span><strong>Key Files:</strong> <code>Core/Loop/*</code>, <code>Core/Safety/{StallDetector,CanonicalJson,FunctionCallPairValidator}.cs</code>, <code>AI/Prompts/PromptLoader.cs</code>, <code>prompts/system/agent-system.md</code>, <code>Api/Endpoints/RunsEndpoints.cs</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — PromptLoader (moved to W3!) + AgentLoopRunner </div><ul><li>Build <code>PromptLoader.cs</code>: reads <code>prompts/system/agent-system.md</code> (<code># v1 2026-12-24</code> header), strips markdown version header while <em>preserving YAML frontmatter</em> for <code>SKILL.md</code>, computes SHA-256 hash.</li><li>Build <code>AgentLoopRunner.cs</code>: <code>while (step &lt; budget.MaxSteps)</code> appending assistant <code>FunctionCallContent</code> + matching <code>FunctionResultContent</code> keyed by <code>CallId</code> via <code>MessageHistoryHelper</code>.</li><li>Expose minimal <code>POST /runs</code> and test with <code>OpsPilot.Api.http</code>.</li></ul><div class="verify-line">✓ Verify: 2-step run completes cleanly with PromptHash attached to AgentRunResult.</div></div><div class="day-block"><div class="day-head">D2 — Parallel tools (Task.WhenAll) + PairValidator </div><ul><li>Execute multiple <code>FunctionCallContent</code> items in one turn concurrently via <code>Task.WhenAll</code> preserving order.</li><li>Build <code>FunctionCallPairValidator.cs</code> asserting 1:1 <code>CallId</code> pairing before every outbound LLM call.</li></ul><div style="font-size:12.4px;color:var(--text-muted);margin-top:4px"><strong>Why / Failure Mode:</strong> LLM providers reject orphaned FunctionCallContent entries with HTTP 400.</div><div class="verify-line">✓ Verify: 3 parallel 300ms tools finish in ~320ms; dropping 1 result fails locally before HTTP 400.</div></div><div class="day-block"><div class="day-head">D3 — Hard budgets &amp; explicit LoopExitReason </div><ul><li>Immutable <code>AgentBudget(MaxSteps, MaxTokens, MaxCostUsd)</code> + <code>LoopExitReason { Stop, MaxSteps, MaxTokens, MaxCost, Stall, Error, Cancelled }</code>.</li><li>Track cumulative tokens/USD every turn; emit exact exit reason.</li></ul><div class="verify-line">✓ Verify: AgentBudgetTests trips each ceiling independently.</div></div><div class="day-block"><div class="day-head">D4 — CanonicalJson + StallDetector </div><ul><li>Build <code>CanonicalJson.cs</code> (sorted keys, stripped whitespace) + <code>StallDetector.cs</code> hashing <code>SHA-256(toolName + canonicalArgs)</code>; abort if identical hash repeats twice consecutively.</li></ul><div class="verify-line">✓ Verify: StallDetectorTests passes: identical consecutive call aborts; distinct args continue.</div></div><div class="day-block stretch-day"><div class="day-head">D5 — Mini-Project 1 + Break-it + Loop diagram <span class="badge warn">MINI-PROJECT</span></div><ul><li>Run a 3-step task with 2 tools (0 frameworks, &lt;250 lines). Break one tool to return <code>{"results":[]}</code>; verify <code>StallDetector</code> aborts within 2 retries.</li><li>Add loop diagram to <code>docs/ARCHITECTURE.md</code> &amp; snapshot <code>docs/assets/loop-diagram.png</code>.</li></ul><div class="verify-line">✓ Verify: Mini-Project 1 PASS: happy 3-step trace + stall-abort trace saved.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w3-d1" data-save-id="w3-dod-1" /><label for="w3-d1">PromptLoader ships at W3 with SHA-256 hash and preserves YAML frontmatter.</label></li><li><input type="checkbox" id="w3-d2" data-save-id="w3-dod-2" /><label for="w3-d2">AgentLoopRunner enforces MaxSteps, MaxTokens, MaxCostUsd, Stall, and CancellationToken.</label></li><li><input type="checkbox" id="w3-d3" data-save-id="w3-dod-3" /><label for="w3-d3">Task.WhenAll parallel tool execution &amp; FunctionCallPairValidator verified.</label></li><li><input type="checkbox" id="w3-d4" data-save-id="w3-dod-4" /><label for="w3-d4">Mini-Project 1 traces + loop diagram committed.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>What are all 7 termination conditions for a production agent loop?</li><li>How do you detect a stall without false positives?</li><li>Why do orphaned FunctionCallContent items cause HTTP 400s?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1–D4; finish Mini-Project 1 on W4 D1.<br/>
+        <strong>Evidence artifact:</strong> Trace of parallel 3-tool call + trace of StallDetector abort.
+      </div>
+    </div>
+  </div>
+</article>
+<div class="phase-banner" id="phase-2"><div class="p-label">Phase 2 · Weeks 4–7</div><h2>Agentic RAG, Context Engineering &amp; MAF Migration</h2><p>Ships: PostgreSQL 17 + pgvector (Neon Free Tier) hybrid retrieval as a tool, mandatory tenant_id isolation, DocumentHash lifecycle, citations/abstention, context compaction, episodic memory, MAF 1.29 migration, and Angular v22.3.4 live SSE UI.</p></div>
+<article class="card" id="w4" data-searchable="1" data-tags="p2 w4">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 4</span> <span class="badge primary">P2</span> <span class="badge ">9–10 hrs</span></div>
+      <h3 class="card-title">Retrieval as a Tool + Neon pgvector Hybrid Search + Tenant Isolation</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Replace forced static RAG with a compact, tenant-isolated hybrid pgvector + tsvector tool supporting clean document updates and deletions.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w4">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> <code>Npgsql.EntityFrameworkCore.PostgreSQL 10.x</code>, <code>Pgvector.EntityFrameworkCore 0.3.0</code>, <code>PdfPig</code>, <code>gemini-embedding-2</code> (768/1536/3072 auto-norm)</span>
+    <span><strong>Key Files:</strong> <code>RAG/*</code>, <code>Durability/Data/{OpsPilotDbContext,OpsPilotDbContextFactory}.cs</code>, <code>Entities/{DocumentEntity,DocumentChunkEntity}.cs</code>, <code>Configs/{Document,DocumentChunk}Configuration.cs</code>, <code>Documents/PgDocumentStore.cs</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — EF Core 10 baseline + 10 synthetic PDFs + Chunker </div><ul><li>Provision Neon Free Tier PG17 + local <code>pgvector/pgvector:pg17</code>. Use <strong>direct unpooled</strong> URL for migrations in <code>OpsPilotDbContextFactory.cs</code> and <strong>pooled</strong> URL at runtime.</li><li>Configure dynamic instance-bound <code>ITenantScoped</code> filter + <code>SaveChangesAsync</code> guard in <code>OpsPilotDbContext</code>.</li><li>Add 10 synthetic Vendor/Procurement PDFs in <code>data/seed-docs/</code>; build <code>PdfTextExtractor</code> + heading-aware <code>Chunker</code> (300–500 tokens, stable <code>ChunkId</code>).</li></ul><div class="verify-line">✓ Verify: EF migration builds platform.documents &amp; platform.document_chunks w/ HNSW + GIN indexes.</div></div><div class="day-block"><div class="day-head">D2 — DocumentHashTracker + Hybrid Search (HNSW + tsvector) </div><ul><li>In <code>PgDocumentStore</code>: identical hash = no-op; edited same <code>DocName</code> = deactivate/delete old chunks before insert (prevents contradictory policies!).</li><li>In <code>PgVectorSearchRepository</code> (raw Npgsql): RRF fusion of cosine distance (<code>&lt;=&gt;</code>) + <code>ts_rank</code> over generated <code>tsvector</code> + metadata filter + <strong>mandatory <code>WHERE tenant_id = @tenantId</code></strong>.</li></ul><div style="font-size:12.4px;color:var(--text-muted);margin-top:4px"><strong>Why / Failure Mode:</strong> gemini-embedding-2 and gemini-embedding-001 have incompatible vector spaces — never mix embeddings!</div><div class="verify-line">✓ Verify: acme-india queries never see globex-us rows; re-ingesting updated PDF cleanly replaces old chunks.</div></div><div class="day-block"><div class="day-head">D3 — FilterWhitelist + SearchDocumentsAsync tool </div><ul><li>Validate <code>Department</code> &amp; <code>EffectiveYear</code> against config allowlist before SQL.</li><li>Expose <code>SearchDocumentsAsync</code> via <code>AIFunctionFactory.Create</code>; sync description to <code>prompts/tools/search-documents-tool.md</code>; wrap output via <code>UntrustedContentWrapper</code>.</li></ul><div class="verify-line">✓ Verify: Hallucinated filter (department='SpaceForce') rejected cleanly pre-SQL.</div></div><div class="day-block"><div class="day-head">D4 — Compact ChunkDto (&lt;400 tokens/call) </div><ul><li>Return <code>record ChunkDto(ChunkId, DocumentName, PageNumber, Snippet, Score)</code> with snippet trimming and <code>topK &lt;= 8</code>.</li></ul><div class="verify-line">✓ Verify: Typical retrieval tool payload stays under 400–600 tokens.</div></div><div class="day-block break-day"><div class="day-head">D5 — Behavior checks + Break-it leakage test <span class="badge crit">BREAK IT DRILL</span></div><ul><li>Log: <em>"Hi, what can you do?"</em> → 0 retrievals. <em>"Compare 2025 vs 2026 procurement policy"</em> → 2+ targeted retrievals.</li><li>Break: remove <code>EffectiveYear</code> filter temporarily, observe stale-policy leak; restore + pass <code>ChunkerTests</code>, <code>FilterWhitelistTests</code>, <code>DocumentHashTrackerTests</code>.</li></ul><div class="verify-line">✓ Verify: Greeting vs comparison logs archived in docs/EVALS.md + RAG unit tests green.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w4-d1" data-save-id="w4-dod-1" /><label for="w4-d1">platform.documents &amp; platform.document_chunks migrated w/ HNSW cosine + tsvector GIN.</label></li><li><input type="checkbox" id="w4-d2" data-save-id="w4-dod-2" /><label for="w4-d2">UNIQUE(tenant_id, document_hash) + (tenant_id, doc_name, is_active) lifecycle working.</label></li><li><input type="checkbox" id="w4-d3" data-save-id="w4-dod-3" /><label for="w4-d3">Mandatory TenantId enforced in SQL &amp; EF SaveChangesAsync.</label></li><li><input type="checkbox" id="w4-d4" data-save-id="w4-dod-4" /><label for="w4-d4">0 retrievals for greeting; 2+ for 2025 vs 2026 policy comparison.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>Static RAG vs Agentic RAG — when does each win?</li><li>How do you prevent metadata filter hallucination and stale superseded policies?</li><li>Why bind HasQueryFilter to a DbContext instance property instead of capturing a service directly?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1–D3; finish DTO check + comparison on W5 D1.<br/>
+        <strong>Evidence artifact:</strong> Logs: greeting (0 retrievals) vs 2025/2026 comparison (2+ targeted retrievals).
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w5" data-searchable="1" data-tags="p2 w5">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 5</span> <span class="badge primary">P2</span> <span class="badge ">8–9 hrs</span></div>
+      <h3 class="card-title">Groundedness, Inline Citations &amp; Abstention</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Separate generation from verification: catch hallucinated [ChunkId] refs deterministically and treat refusal as a first-class outcome.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w5">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> Existing keyed Gemini + Nemotron clients</span>
+    <span><strong>Key Files:</strong> <code>RAG/Verification/{CitationValidator,VerifierService,AbstentionPolicy}.cs</code>, <code>prompts/system/verifier-system.md</code>, <code>UnitTests/RAG/CitationValidatorTests.cs</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — Inline [ChunkId] format + regex validator </div><ul><li>Bump <code>prompts/system/agent-system.md</code> to <code># v2</code> requiring inline <code>[ChunkId]</code> after claims.</li><li>Implement <code>CitationValidator.cs</code> with compiled <code>[GeneratedRegex]</code> validating set membership against chunks retrieved in this run.</li></ul><div class="verify-line">✓ Verify: Invented [Chunk99] fails deterministically in &lt;1ms.</div></div><div class="day-block"><div class="day-head">D2 — Isolated VerifierService (1 retry cap) </div><ul><li>Judge <strong>only</strong> <code>(draftAnswer, retrievedChunks)</code> — blind to chat history — using <code>prompts/system/verifier-system.md</code>.</li><li>Feed gap back for at most 1 refined search when unsupported claims remain.</li></ul><div class="verify-line">✓ Verify: Nuanced query triggers exactly one refined second search.</div></div><div class="day-block"><div class="day-head">D3 — AbstentionPolicy thresholds </div><ul><li>Combine <code>MinCosineSimilarity</code> + <code>MinVerifierConfidence</code>; refuse cleanly with <em>"Insufficient evidence in indexed documents."</em></li></ul><div class="verify-line">✓ Verify: Out-of-corpus question ('maternity leave in Germany?') cleanly abstains.</div></div><div class="day-block break-day"><div class="day-head">D4 — Break-it: inject hallucinated [chunk-fake-99] <span class="badge crit">BREAK IT DRILL</span></div><ul><li>Verify <code>CitationValidator</code> blocks emission to API/UI and emits <code>citation_invalid</code> log.</li></ul><div class="verify-line">✓ Verify: Zero invented citations reach UI.</div></div><div class="day-block stretch-day"><div class="day-head">D5 — Mini-Project 2 + EVALS.md sample pack <span class="badge warn">MINI-PROJECT</span></div><ul><li>Archive 5 sample outputs (2 happy cited, 1 multi-hop, 1 second-search, 1 abstain) in <code>docs/EVALS.md</code>.</li></ul><div class="verify-line">✓ Verify: Mini-Project 2 PASS: abstain + second-search traces archived.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w5-d1" data-save-id="w5-dod-1" /><label for="w5-d1">Deterministic CitationValidator blocks invalid [ChunkId] before UI.</label></li><li><input type="checkbox" id="w5-d2" data-save-id="w5-dod-2" /><label for="w5-d2">VerifierService sees only (draft, chunks) — never chat history.</label></li><li><input type="checkbox" id="w5-d3" data-save-id="w5-dod-3" /><label for="w5-d3">AbstentionPolicy fires on out-of-corpus questions.</label></li><li><input type="checkbox" id="w5-d4" data-save-id="w5-dod-4" /><label for="w5-d4">5 cited sample answers archived in docs/EVALS.md.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>How do you make abstention a first-class path?</li><li>Why isolate the verifier from conversation history?</li><li>Why regex/set checks instead of LLM citation checking?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1, D3, D5; add D2 verifier in W6.<br/>
+        <strong>Evidence artifact:</strong> Two traces: clean abstention + verifier-triggered second search.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w6" data-searchable="1" data-tags="p2 w6">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 6</span> <span class="badge primary">P2</span> <span class="badge ">8–9 hrs</span></div>
+      <h3 class="card-title">Context Engineering, Prompt Caching &amp; Memory Taxonomy</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Prevent context rot on long threads without orphaning tool pairs, maximize prefix cache hits, and wire episodic memory to PostgreSQL.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w6">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> <code>Microsoft.ML.Tokenizers 2.0.0</code> (optional), EF migration for <code>session_outcomes</code></span>
+    <span><strong>Key Files:</strong> <code>Core/Context/*</code>, <code>Agent/Memory/*</code>, <code>Entities/SessionOutcomeEntity.cs</code>, <code>SessionOutcomeConfiguration.cs</code>, <code>prompts/skills/policy-audit/SKILL.md</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — TokenEstimator + static prompt prefix ordering </div><ul><li>Build <code>TokenEstimator.cs</code> (<code>chars/4</code> + overhead or <code>TiktokenTokenizer</code>).</li><li>Order outbound prompt strictly: <strong>[Static System] → [Static Tool Schemas] → [History] → [User Turn]</strong> for max provider prompt-cache hits.</li></ul><div class="verify-line">✓ Verify: Estimator within ±20% of real UsageDetails across 5 samples.</div></div><div class="day-block"><div class="day-head">D2 — ContextCompactionMiddleware (pair-safe!) </div><ul><li>Trigger at 12k token cap; keep system + last N complete turns; summarize older tool outputs; <strong>never prune half of a CallId pair</strong>; re-run <code>FunctionCallPairValidator</code>.</li></ul><div class="verify-line">✓ Verify: 15-turn heavy-tool thread stays under cap with 0 schema errors.</div></div><div class="day-block"><div class="day-head">D3 — ToolResultCompactor (strip verbose JSON) </div><ul><li>Drop unused metadata before appending tool results into history (keep <code>{status, summary, keyFields}</code>).</li></ul><div class="verify-line">✓ Verify: ≥20% token reduction on identical tool calls.</div></div><div class="day-block break-day"><div class="day-head">D4 — Break-it: orphan FunctionCallContent <span class="badge crit">BREAK IT DRILL</span></div><ul><li>Delete one CallId call leaving its result; observe local validator catch (and provider 400 if bypassed); add <code>CompactionPairingTests.cs</code>.</li></ul><div class="verify-line">✓ Verify: CompactionPairingTests green across boundary truncation.</div></div><div class="day-block stretch-day"><div class="day-head">D5 — Memory taxonomy + optional SKILL.md spike <span class="badge warn">OPTIONAL STRETCH</span></div><ul><li>Migrate <code>platform.session_outcomes</code>; write episodic row at run completion; keep <code>WorkingMemory</code> ephemeral and <code>pgvector</code> semantic.</li><li>Optional stretch: write <code>prompts/skills/policy-audit/SKILL.md</code> preserving YAML frontmatter.</li></ul><div class="verify-line">✓ Verify: Completed run writes row to platform.session_outcomes.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w6-d1" data-save-id="w6-dod-1" /><label for="w6-d1">TokenEstimator calibrated ±20%.</label></li><li><input type="checkbox" id="w6-d2" data-save-id="w6-dod-2" /><label for="w6-d2">15-turn heavy-tool thread stays under cap with 0 orphaned CallIds.</label></li><li><input type="checkbox" id="w6-d3" data-save-id="w6-dod-3" /><label for="w6-d3">ToolResultCompactor drops ≥20% payload tokens.</label></li><li><input type="checkbox" id="w6-d4" data-save-id="w6-dod-4" /><label for="w6-d4">session_outcomes migration + row written; compaction cap logged in DECISIONS.md.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>What is context rot and how does prefix ordering improve prompt caching?</li><li>How do you compact history without triggering HTTP 400s?</li><li>Why separate working, episodic, and semantic memory?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D2 and D4; defer episodic write to W14.<br/>
+        <strong>Evidence artifact:</strong> Before/after token counts on 15-turn heavy-tool simulation.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w7" data-searchable="1" data-tags="p2 w7">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 7</span> <span class="badge primary">P2</span> <span class="badge ">9–10 hrs</span></div>
+      <h3 class="card-title">MAF 1.29 Migration + Angular v22.3.4 Live SSE</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Graduate your raw loop onto MAF 1.29 GA, wire sliding-expiration sessions, stream live steps via SSE to Angular v22.3.4, and enforce RequestAborted cancellation.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w7">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> <code>Microsoft.Agents.AI 1.29.0</code>, <code>.OpenAI 1.29.0</code>, Angular <code>v22.3.4</code></span>
+    <span><strong>Key Files:</strong> <code>Agent/Maf/{AgentFactory,InMemorySessionStore,MafMiddlewareWiring}.cs</code>, <code>Agent/Streaming/AgentStepChannel.cs</code>, <code>Api/Streaming/{SseRunStreamer,CancellationBridge}.cs</code>, Angular <code>core/*</code> + <code>features/chat/*</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — MAF AIAgent + AgentSession migration </div><ul><li>Keep <code>OpsPilot.Core</code> unchanged; wire <code>AgentFactory.cs</code> loading prompts via <code>PromptLoader</code> and registering RAG tool.</li></ul><div class="verify-line">✓ Verify: MP1 &amp; MP2 pass identically through MAF.</div></div><div class="day-block"><div class="day-head">D2 — Middleware ordering inside MAF </div><ul><li>Order: Compaction → PairValidator → CostTracking → LLM → SafeToolExecutor (+Stall).</li></ul><div class="verify-line">✓ Verify: Costs, stalls, and compaction logs remain identical.</div></div><div class="day-block"><div class="day-head">D3 — ISessionStore + InMemorySessionStore </div><ul><li>Implement sliding expiry + max count cap in <code>InMemorySessionStore.cs</code> (renamed from AgentSessionStore — W14 swaps 1 DI line to <code>PgSessionStore</code>).</li></ul><div class="verify-line">✓ Verify: Idle session expires cleanly without RAM creep.</div></div><div class="day-block"><div class="day-head">D4 — SSE + CancellationBridge + Angular v22.3.4 UI </div><ul><li>Build <code>AgentStepChannel</code> + <code>SseRunStreamer</code> (15s heartbeats) + <code>CancellationBridge</code> mapping <code>HttpContext.RequestAborted</code> into loop CT.</li><li>Build Angular <code>v22.3.4</code> standalone <code>chat</code> view with Signals, <code>withViewTransitions()</code>, <code>auth.interceptor.ts</code>, and <code>error.interceptor.ts</code>.</li></ul><div class="verify-line">✓ Verify: Browser streams live steps; closing tab aborts backend run within 1s.</div></div><div class="day-block break-day"><div class="day-head">D5 — Break-it: static dictionary session leak <span class="badge crit">BREAK IT DRILL</span></div><ul><li>Hold AgentSession refs in a static dict, watch heap climb, revert to bounded <code>InMemorySessionStore</code>.</li></ul><div class="verify-line">✓ Verify: Angular SSE screenshot + tab-close cancellation log saved.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w7-d1" data-save-id="w7-dod-1" /><label for="w7-d1">App runs cleanly on MAF 1.29 GA.</label></li><li><input type="checkbox" id="w7-d2" data-save-id="w7-dod-2" /><label for="w7-d2">Angular v22.3.4 streams live steps with auth/error interceptors.</label></li><li><input type="checkbox" id="w7-d3" data-save-id="w7-dod-3" /><label for="w7-d3">Closing browser tab cancels active LLM run immediately.</label></li><li><input type="checkbox" id="w7-d4" data-save-id="w7-dod-4" /><label for="w7-d4">InMemorySessionStore bounded &amp; ready for W14 PgSessionStore swap.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>Why build the raw loop before adopting MAF?</li><li>What state belongs in AgentSession vs durable agent_runs/checkpoints?</li><li>How do you prevent session leaks and abandoned-tab token burn?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1 &amp; D4; polish interceptors in W15.<br/>
+        <strong>Evidence artifact:</strong> Angular v22.3.4 live step screenshot + cancellation log.
+      </div>
+    </div>
+  </div>
+</article>
+<div class="phase-banner" id="phase-3"><div class="p-label">Phase 3 · Weeks 8–11</div><h2>AgentOps — Observability, PII Redaction, Evals &amp; CI Gates</h2><p>Ships: OTel GenAI spans &amp; metrics, 2-layer PII/secret redaction, 30-case golden dataset, Recall@K &amp; failure taxonomy, cross-model LLM-as-judge (Gemini ↔ Nemotron), GitHub Actions PR gates on pgvector:pg17, and Model-Upgrade-Diff report.</p></div>
+<article class="card" id="w8" data-searchable="1" data-tags="p3 w8">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 8</span> <span class="badge primary">P3</span> <span class="badge ">8–9 hrs</span></div>
+      <h3 class="card-title">OpenTelemetry GenAI Tracing, Metrics &amp; 2-Layer Redaction</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Get full waterfall visibility across HTTP → Agent → LLM → Tools while scrubbing secrets/PII both before external LLM calls and on trace export.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w8">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> <code>OpenTelemetry.Exporter.OpenTelemetryProtocol</code>, .NET Aspire Dashboard (or Langfuse)</span>
+    <span><strong>Key Files:</strong> <code>Observability/{OtelSetup,AgentActivitySource,GenAiTags}.cs</code>, <code>Metrics/AgentMetrics.cs</code>, <code>Redaction/{PiiPatterns,RedactionProcessor,PreLlmRedactor}.cs</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — OTLP export to local Aspire Dashboard </div><ul><li>Run Aspire Dashboard container; wire <code>OtelSetup.cs</code> using env-driven <code>Otel:Endpoint</code>.</li></ul><div class="verify-line">✓ Verify: Root HTTP span appears on POST /runs.</div></div><div class="day-block"><div class="day-head">D2 — Updated GenAI semantic tags </div><ul><li>Centralize <code>gen_ai.provider.name</code> (NOT deprecated <code>gen_ai.system</code>), <code>gen_ai.operation.name</code>, <code>gen_ai.request.model</code>, <code>gen_ai.agent.version</code> (SHA-256 prompt hash!), <code>gen_ai.usage.*</code>, <code>gen_ai.tool.*</code>.</li></ul><div class="verify-line">✓ Verify: All spans carry standardized GenAI tags cleanly.</div></div><div class="day-block"><div class="day-head">D3 — Custom agent.* tags + AgentMetrics </div><ul><li>Add <code>agent.step_count</code>, <code>agent.total_cost_usd</code>, <code>agent.stall_detected</code> + <code>Meter("OpsPilot.Agent")</code> histograms/counters.</li></ul><div class="verify-line">✓ Verify: Metrics + spans update on multi-step runs.</div></div><div class="day-block"><div class="day-head">D4 — Two-layer PII/secret redaction </div><ul><li>Shared compiled <code>[GeneratedRegex]</code> patterns in <code>PiiPatterns.cs</code> (API keys, bearer tokens, emails, phones, tax IDs, bank digits).</li><li>Run <code>PreLlmRedactor</code> BEFORE Gemini/Nemotron calls AND <code>RedactionProcessor</code> on OTel span export.</li></ul><div style="font-size:12.4px;color:var(--text-muted);margin-top:4px"><strong>Why / Failure Mode:</strong> Trace-only redaction still leaks PII straight to external model APIs!</div><div class="verify-line">✓ Verify: Fake api_key &amp; tax_id masked in BOTH outbound payloads and exported spans.</div></div><div class="day-block break-day"><div class="day-head">D5 — Waterfall archive + Break-it probe <span class="badge crit">BREAK IT DRILL</span></div><ul><li>Send 4-step request carrying synthetic <code>sk-test-99999</code>; save waterfall to <code>docs/assets/otel-waterfall.png</code>.</li></ul><div class="verify-line">✓ Verify: Zero leaked secrets; waterfall archived in ARCHITECTURE.md.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w8-d1" data-save-id="w8-dod-1" /><label for="w8-d1">OTLP traces &amp; AgentMetrics live in Aspire Dashboard.</label></li><li><input type="checkbox" id="w8-d2" data-save-id="w8-dod-2" /><label for="w8-d2">Uses current gen_ai.provider.name + prompt hash.</label></li><li><input type="checkbox" id="w8-d3" data-save-id="w8-dod-3" /><label for="w8-d3">PreLlmRedactor &amp; RedactionProcessor tests pass.</label></li><li><input type="checkbox" id="w8-d4" data-save-id="w8-dod-4" /><label for="w8-d4">otel-waterfall.png archived.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>How do you structure an agent's OTel waterfall?</li><li>Why redact both pre-LLM and on OTel export?</li><li>Which 3 agent.* tags separate quality from cost regressions?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1, D2, D5; add AgentMetrics in W16.<br/>
+        <strong>Evidence artifact:</strong> docs/assets/otel-waterfall.png.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w9" data-searchable="1" data-tags="p3 w9">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 9</span> <span class="badge primary">P3</span> <span class="badge ">8–10 hrs</span></div>
+      <h3 class="card-title">Golden Dataset, Standalone Recall@K &amp; Deterministic Evals</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Measure retrieval independently of reasoning, assert deterministic facts (zero string equality), and classify failures using a shared taxonomy.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w9">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> <code>xUnit</code>, <code>AwesomeAssertions</code>/<code>Shouldly</code> (Apache 2.0), <code>TimeProvider</code>, <code>pgvector/pg17</code></span>
+    <span><strong>Key Files:</strong> <code>data/{golden-dataset.json,golden-dataset.schema.json}</code>, <code>Evals.Tests/*</code>, <code>Api/Seed/SeedDatabase.cs</code>, <code>scripts/{seed-db,verify-setup}.sh</code>, <code>tests/runsettings.xml</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — golden-dataset.json + JSON Schema </div><ul><li>30 balanced cases: 12 happy, 7 multi-step, 6 abstention, 5 baseline adversarial. Validate with <code>golden-dataset.schema.json</code>.</li><li>Include <code>expected_tools</code>, <code>expected_chunks</code>, closed <code>expected_outcome</code> enum, <code>max_steps</code>, <code>max_cost_usd</code>, <code>failure_tag_if_fails</code>.</li></ul><div class="verify-line">✓ Verify: Schema validates cleanly; deserializes with SnakeCaseLower.</div></div><div class="day-block"><div class="day-head">D2 — EvalRunner + FailureTaxonomy </div><ul><li>Tags: <code>retrieval_miss | tool_arg_error | hallucinated_citation | stall | policy_block | budget_exceeded</code>.</li><li>Frozen <code>TimeProvider</code> for deterministic eval execution.</li></ul><div class="verify-line">✓ Verify: 30 cases run sequentially and emit structured EvalResults.</div></div><div class="day-block"><div class="day-head">D3 — Deterministic assertions + Recall@K </div><ul><li>Standalone <code>RecallAtKAssertion</code> (are <code>expected_chunks</code> in top-K?) + tool choice, JSON schema, steps, latency, cost — no exact string equality!</li></ul><div class="verify-line">✓ Verify: Two consecutive runs yield identical pass sets.</div></div><div class="day-block"><div class="day-head">D4 — SeedDatabase + Docker PG + verify-setup.sh </div><ul><li>One-shot <code>scripts/verify-setup.sh</code> (build → migrate → seed → health) against fresh <code>pgvector:pg17</code>.</li></ul><div class="verify-line">✓ Verify: Clean container boots green.</div></div><div class="day-block"><div class="day-head">D5 — Baseline report in docs/EVALS.md </div><ul><li>Archive pass rate, Recall@K, failure-tag breakdown, avg steps, p95 latency, total eval USD.</li></ul><div class="verify-line">✓ Verify: Baseline summary committed to EVALS.md.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w9-d1" data-save-id="w9-dod-1" /><label for="w9-d1">30-case golden dataset validated by schema.</label></li><li><input type="checkbox" id="w9-d2" data-save-id="w9-dod-2" /><label for="w9-d2">Standalone Recall@K + FailureTaxonomy active.</label></li><li><input type="checkbox" id="w9-d3" data-save-id="w9-dod-3" /><label for="w9-d3">Deterministic assertions repeatable across 2 runs.</label></li><li><input type="checkbox" id="w9-d4" data-save-id="w9-dod-4" /><label for="w9-d4">verify-setup.sh green on clean pgvector:pg17.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>What must be deterministic vs LLM-judged?</li><li>Why measure Recall@K independently from end-to-end QA?</li><li>How do you prevent flaky agent evals?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1–D3.<br/>
+        <strong>Evidence artifact:</strong> dotnet test summary + EVALS.md baseline table.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w10" data-searchable="1" data-tags="p3 w10">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 10</span> <span class="badge primary">P3</span> <span class="badge ">8–9 hrs</span></div>
+      <h3 class="card-title">Cross-Model LLM-as-Judge (Gemini ↔ Nemotron) + Audit</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Kill self-preference bias by judging Gemini with Nemotron (and vice versa), version rubrics in Git, and manually audit disagreements.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w10">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> Keyed Gemini / Nemotron DI · Optional Python (<code>pytest</code>, <code>httpx</code>, <code>pydantic</code>)</span>
+    <span><strong>Key Files:</strong> <code>prompts/judge/{v1.md,CHANGELOG.md}</code>, <code>prompts/README.md</code>, <code>Evals.Tests/LlmJudgeEvaluator.cs</code>, <code>data/judge-audit-notes.md</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — Versioned judge rubric v1.md </div><ul><li>Score <strong>Groundedness</strong> (0/1), <strong>Faithfulness</strong> (1–3), <strong>Completeness</strong> (1–3) — strict JSON output, never vague 1–10 scales.</li></ul><div class="verify-line">✓ Verify: 5 sample calls return strict JSON cleanly.</div></div><div class="day-block"><div class="day-head">D2 — LlmJudgeEvaluator (cross-provider) </div><ul><li>Enforce <strong>judge model ≠ agent model</strong> (e.g., Nemotron Super judges Gemini runs, Gemini judges Nemotron).</li></ul><div class="verify-line">✓ Verify: Guard rejects JudgeModelId == AgentModelId.</div></div><div class="day-block"><div class="day-head">D3 — Score all 30 golden cases </div><ul><li>Record per-case scores + separate judge token cost inside <code>docs/EVALS.md</code>.</li></ul><div class="verify-line">✓ Verify: 30/30 cases scored cleanly.</div></div><div class="day-block"><div class="day-head">D4 — Manual calibration audit (5 disagreements) </div><ul><li>Inspect 5 borderline/disagreeing verdicts in <code>data/judge-audit-notes.md</code>.</li></ul><div class="verify-line">✓ Verify: 5 concrete notes archived.</div></div><div class="day-block stretch-day"><div class="day-head">D5 — Optional stretch: Python eval bridge <span class="badge warn">OPTIONAL STRETCH</span></div><ul><li>Write 50-line <code>pytest + httpx + pydantic</code> smoke test calling <code>POST /runs</code>.</li></ul><div class="verify-line">✓ Verify: 3 Python checks green (optional).</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w10-d1" data-save-id="w10-dod-1" /><label for="w10-d1">Judge v1.md &amp; CHANGELOG.md versioned under prompts/judge/.</label></li><li><input type="checkbox" id="w10-d2" data-save-id="w10-dod-2" /><label for="w10-d2">Judge != Agent verified (Gemini ↔ Nemotron).</label></li><li><input type="checkbox" id="w10-d3" data-save-id="w10-dod-3" /><label for="w10-d3">30 cases scored + 5 manual audit notes.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>How do you eliminate self-preference bias and judge drift?</li><li>Why binary / 1–3 scales instead of 1–10?</li><li>When is Python justified in a .NET AgentOps pipeline?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1–D3; skip D5.<br/>
+        <strong>Evidence artifact:</strong> v1.md + 30-case table + 5 audit notes.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w11" data-searchable="1" data-tags="p3 w11">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 11</span> <span class="badge primary">P3</span> <span class="badge ">8–9 hrs</span></div>
+      <h3 class="card-title">CI Eval Gates + Model-Upgrade Diff (Gemini vs Nemotron)</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Block regressions automatically in GitHub Actions and ship your #1 portfolio artifact: a side-by-side Gemini vs Nemotron diff report.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w11">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> GitHub Actions (<code>checkout@v7</code>, <code>setup-dotnet@v6</code>), <code>pgvector:pg17</code></span>
+    <span><strong>Key Files:</strong> <code>.github/workflows/eval.yml</code>, <code>scripts/post-eval-summary.sh</code>, <code>Evals.Tests/{Smoke,Full}EvalTests.cs</code>, <code>docs/Model-Upgrade-Diff.md</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — Fork-safe eval.yml + CI spend cap </div><ul><li>Minimal <code>permissions: contents: read</code>, skip fork PRs lacking secrets, <code>pgvector:pg17</code> service container, hard <code>CI_MAX_EVAL_USD</code> cap.</li></ul><div class="verify-line">✓ Verify: Workflow green on main.</div></div><div class="day-block"><div class="day-head">D2 — PR Smoke suite (10 cases, &lt;85% fails) </div><ul><li><code>[Trait("Category","Smoke")]</code> runs fast &amp; cheap on every PR.</li></ul><div class="verify-line">✓ Verify: PR runs Smoke + Security only.</div></div><div class="day-block"><div class="day-head">D3 — Nightly &amp; prompt-path Full suite (30 cases) </div><ul><li>Cron 03:00 UTC + push to <code>prompts/**</code>, <code>appsettings.json</code>, <code>golden-dataset.json</code>.</li></ul><div class="verify-line">✓ Verify: Editing prompt triggers Full suite automatically.</div></div><div class="day-block"><div class="day-head">D4 — PR Markdown summary comment </div><ul><li><code>scripts/post-eval-summary.sh</code> in minimal <code>pull-requests: write</code> job posts pass rate, Recall@K, p95, USD.</li></ul><div class="verify-line">✓ Verify: PR shows clean markdown table.</div></div><div class="day-block stretch-day"><div class="day-head">D5 — Mini-Project 3: Model-Upgrade-Diff <span class="badge warn">MINI-PROJECT</span></div><ul><li>Compare <strong>Gemini vs Nemotron</strong> across all 30 cases inside <code>docs/Model-Upgrade-Diff.md</code> (accuracy, Recall@K, tool precision, p95, USD/task, breakages &amp; fixes).</li></ul><div class="verify-line">✓ Verify: Mini-Project 3 PASS + CI badge linked in README.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w11-d1" data-save-id="w11-dod-1" /><label for="w11-d1">eval.yml green on pgvector:pg17 w/ fork safety + spend cap.</label></li><li><input type="checkbox" id="w11-d2" data-save-id="w11-dod-2" /><label for="w11-d2">PR Smoke gate blocks merge &lt;85%.</label></li><li><input type="checkbox" id="w11-d3" data-save-id="w11-dod-3" /><label for="w11-d3">prompts/** push triggers Full 30-case suite.</label></li><li><input type="checkbox" id="w11-d4" data-save-id="w11-dod-4" /><label for="w11-d4">Model-Upgrade-Diff.md published.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>How do you safely upgrade an LLM in production?</li><li>Why split Smoke (PR) vs Full (nightly/prompt-push) evals?</li><li>What exact deltas belong in Model-Upgrade-Diff.md?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1, D4, D5.<br/>
+        <strong>Evidence artifact:</strong> PR comment screenshot + Model-Upgrade-Diff.md.
+      </div>
+    </div>
+  </div>
+</article>
+<div class="phase-banner" id="phase-4"><div class="p-label">Phase 4 · Weeks 12–16</div><h2>MCP Interoperability (SDK v2.5.0) &amp; Durable HITL Execution</h2><p>Ships: Stateless C# MCP server over Streamable HTTP w/ OAuth 2.1, independent ops.mcp_tasks async polling, MAF MCP client + dynamic tools/list, PostgreSQL step checkpoint/resume, HITL approvals in Angular v22.3.4, atomic PK idempotency, and Phase 4 hardening.</p></div>
+<article class="card" id="w12" data-searchable="1" data-tags="p4 w12">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 12</span> <span class="badge primary">P4</span> <span class="badge ">9–10 hrs</span></div>
+      <h3 class="card-title">Stateless C# MCP Server (SDK v2.5.0) + ops.* + OAuth 2.1</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Expose Vendor/Procurement data over open Streamable HTTP /mcp with strict JWT aud/scope auth, read-only PG role, LIMIT 50, and 3s timeout.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w12">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> <code>ModelContextProtocol.AspNetCore 2.5.0</code>, <code>Npgsql</code></span>
+    <span><strong>Key Files:</strong> <code>OpsPilot.Mcp.Server/*</code>, <code>data/seed-sql/{01-ops-schema,02-ops-seed}.sql</code>, <code>deploy/sql/init-readonly-user.sql</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — ops.* schema + RO role + MCP scaffold </div><ul><li><code>01-ops-schema.sql</code> creates <code>ops.{vendors, purchase_orders, invoices, vendor_policies, support_tickets, mcp_tasks}</code>.</li><li><code>02-ops-seed.sql</code> seeds 2 tenants (<code>acme-india</code>, <code>globex-us</code>); <code>init-readonly-user.sql</code> grants <code>SELECT ops.*</code> ONLY + 3s timeout.</li><li>Host <code>/mcp</code> Streamable HTTP + <code>GET /health</code>.</li></ul><div class="verify-line">✓ Verify: External MCP client connects and /health returns 200.</div></div><div class="day-block"><div class="day-head">D2 — 3 Read-Only Enterprise Tools </div><ul><li><code>QueryInvoiceStatusTool</code>, <code>GetVendorPolicyTool</code>, <code>ListOpenTicketsTool</code> (<code>LIMIT 50</code> + cursor). Bind <code>tenant_id</code> strictly from JWT claims!</li></ul><div class="verify-line">✓ Verify: All 3 tools return tenant-scoped ops.* records.</div></div><div class="day-block"><div class="day-head">D3 — OAuth 2.1 Auth + InputValidation </div><ul><li><code>BearerAuthMiddleware</code> (JWT <code>aud</code> → 401) + <code>ScopeAuthorizationHandler</code> (per-tool scope → 403) + <code>InputValidation</code> (unknown args → 400).</li></ul><div class="verify-line">✓ Verify: 401 / 403 / 400 verified cleanly.</div></div><div class="day-block"><div class="day-head">D4 — Row caps &amp; 3s statement_timeout </div><ul><li>Shared <code>ToolQueryOptions</code> (<code>Limit=50</code>, <code>TimeoutSec=3</code>).</li></ul><div class="verify-line">✓ Verify: 200+ tickets capped cleanly to 50 + cursor.</div></div><div class="day-block break-day"><div class="day-head">D5 — Break-it: cross-tenant + slow query + diagram <span class="badge crit">BREAK IT DRILL</span></div><ul><li>Probe <code>globex-us</code> invoice w/ <code>acme-india</code> JWT → empty; run <code>pg_sleep(5)</code> → aborted at 3s. Save <code>docs/assets/mcp-diagram.png</code>.</li></ul><div class="verify-line">✓ Verify: Cross-tenant denied + 3s abort logged + diagram archived.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w12-d1" data-save-id="w12-dod-1" /><label for="w12-d1">01-ops-schema.sql + 02-ops-seed.sql + RO role (zero platform.* access).</label></li><li><input type="checkbox" id="w12-d2" data-save-id="w12-dod-2" /><label for="w12-d2">3 tools parameterized, LIMIT 50, JWT tenant_id bound.</label></li><li><input type="checkbox" id="w12-d3" data-save-id="w12-dod-3" /><label for="w12-d3">401 / 403 / 400 verified.</label></li><li><input type="checkbox" id="w12-d4" data-save-id="w12-dod-4" /><label for="w12-d4">mcp-diagram.png archived.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>MCP Host vs Client vs Server and Tools vs Resources vs Prompts?</li><li>Why separate JWT aud authentication from per-tool scope authorization?</li><li>Why stateless Streamable HTTP over stdio?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1–D3.<br/>
+        <strong>Evidence artifact:</strong> Screenshot of 3 tools invoked + 401/403/timeout logs.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w13" data-searchable="1" data-tags="p4 w13">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 13</span> <span class="badge primary">P4</span> <span class="badge ">8–9 hrs</span></div>
+      <h3 class="card-title">MCP Client, Dynamic Discovery &amp; Async Polling</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Consume both your C# MCP server and one 3rd-party MCP server dynamically via tools/list, and decouple slow jobs via ops.mcp_tasks.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w13">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> <code>ModelContextProtocol 2.5.0</code> (client + optional <code>.Extensions.Tasks</code>)</span>
+    <span><strong>Key Files:</strong> <code>Agent/Mcp/{McpClientFactory,McpAuthHandler}.cs</code>, <code>Mcp.Server/Tasks/TaskStatusEndpoint.cs</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — McpClientFactory + McpAuthHandler </div><ul><li>Connect MAF agent to <code>/mcp</code>; forward caller JWT via <code>McpAuthHandler</code> (never static admin keys!).</li></ul><div class="verify-line">✓ Verify: Prompt calls QueryInvoiceStatus over HTTP.</div></div><div class="day-block"><div class="day-head">D2 — Third-party MCP server </div><ul><li>Wire 1 public/local read-only MCP server alongside yours; run 1 correlated prompt.</li></ul><div class="verify-line">✓ Verify: Single run calls tools from both servers.</div></div><div class="day-block"><div class="day-head">D3 — Dynamic tools/list </div><ul><li>Add 4th RO tool on Mcp.Server, restart server ONLY; verify agent discovers it without redeploy.</li></ul><div class="verify-line">✓ Verify: New tool discovered automatically.</div></div><div class="day-block"><div class="day-head">D4 — Async task polling (ops.mcp_tasks) </div><ul><li>Return <code>{taskId, statusUrl:'/mcp/tasks/{id}'}</code> backed by <code>ops.mcp_tasks</code> (decoupled from Api).</li></ul><div class="verify-line">✓ Verify: 15s simulated job returns in &lt;200ms and completes via poll.</div></div><div class="day-block stretch-day"><div class="day-head">D5 — Mini-Project 4: Cross-boundary OTel trace <span class="badge warn">MINI-PROJECT</span></div><ul><li>Verify W3C <code>traceparent</code> links Api → Agent → Mcp.Server in one waterfall.</li></ul><div class="verify-line">✓ Verify: Mini-Project 4 PASS.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w13-d1" data-save-id="w13-dod-1" /><label for="w13-d1">MAF consumes custom + external MCP server in one prompt.</label></li><li><input type="checkbox" id="w13-d2" data-save-id="w13-dod-2" /><label for="w13-d2">Dynamic tools/list adds tool with zero agent redeploy.</label></li><li><input type="checkbox" id="w13-d3" data-save-id="w13-dod-3" /><label for="w13-d3">Independent ops.mcp_tasks async poll working.</label></li><li><input type="checkbox" id="w13-d4" data-save-id="w13-dod-4" /><label for="w13-d4">Distributed OTel trace spans HTTP boundary.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>How do you propagate per-user auth across agent → MCP?</li><li>How do you handle long-running MCP tools safely?</li><li>How does dynamic tools/list protect against schema drift?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1 &amp; D5.<br/>
+        <strong>Evidence artifact:</strong> OTel trace across 2 MCP servers.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w14" data-searchable="1" data-tags="p4 w14">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 14</span> <span class="badge primary">P4</span> <span class="badge ">9–10 hrs</span></div>
+      <h3 class="card-title">Durable Execution, PG Checkpointing &amp; Testcontainers</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Survive container kills mid-run with PostgreSQL step checkpoints, one-line PgSessionStore swap, and live pgvector:pg17 Testcontainers tests.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w14">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> <code>Testcontainers.PostgreSql</code> (new <code>OpsPilot.IntegrationTests</code>)</span>
+    <span><strong>Key Files:</strong> <code>Durability/Checkpoints/*</code>, <code>Entities/{AgentRunEntity,AgentCheckpointEntity}.cs</code>, <code>EntityConfigurations/{AgentRun,AgentCheckpoint}Configuration.cs</code>, <code>tests/OpsPilot.IntegrationTests/*</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — agent_runs + agent_checkpoints </div><ul><li>Add parent FK table <code>agent_runs</code> + <code>agent_checkpoints</code> w/ <strong><code>UNIQUE(tenant_id, run_id, step_index)</code></strong>.</li></ul><div class="verify-line">✓ Verify: 4-step run saves 4 rows; duplicate step rejected.</div></div><div class="day-block"><div class="day-head">D2 — CheckpointMiddleware + PgSessionStore swap </div><ul><li>Persist <code>CanonicalJson</code> history each step; swap DI from <code>InMemorySessionStore</code> to <code>PgSessionStore</code> in 1 line.</li></ul><div class="verify-line">✓ Verify: Session survives API restart.</div></div><div class="day-block"><div class="day-head">D3 — ResumeRunAsync + replay guard </div><ul><li>Reload latest snapshot; skip already-completed read-only calls.</li></ul><div class="verify-line">✓ Verify: Paused Step-2 run executes Steps 3–4 only.</div></div><div class="day-block"><div class="day-head">D4 — OpsPilot.IntegrationTests (Testcontainers) </div><ul><li>Real <code>pgvector:pg17</code> tests: <code>CheckpointResumeTests</code>, <code>TenantIsolationTests</code>, <code>HybridSearchIntegrationTests</code>.</li></ul><div class="verify-line">✓ Verify: All live-PG integration tests green.</div></div><div class="day-block break-day"><div class="day-head">D5 — Break-it: docker kill mid-run + video <span class="badge crit">BREAK IT DRILL</span></div><ul><li>Kill API container after Step 2, restart, resume, verify zero duplicate RO calls; record <code>docs/assets/crash-resume.mp4</code>.</li></ul><div class="verify-line">✓ Verify: Zero duplicate calls + video archived.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w14-d1" data-save-id="w14-dod-1" /><label for="w14-d1">UNIQUE(tenant_id, run_id, step_index) migrated.</label></li><li><input type="checkbox" id="w14-d2" data-save-id="w14-dod-2" /><label for="w14-d2">PgSessionStore swapped cleanly via DI.</label></li><li><input type="checkbox" id="w14-d3" data-save-id="w14-dod-3" /><label for="w14-d3">docker kill -> resume executes remaining steps only.</label></li><li><input type="checkbox" id="w14-d4" data-save-id="w14-dod-4" /><label for="w14-d4">IntegrationTests green on real pgvector:pg17.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>Why do stateless HTTP agents fail in enterprise?</li><li>What is non-idempotent replay?</li><li>Why Testcontainers PG over SQLite for durability tests?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1–D3.<br/>
+        <strong>Evidence artifact:</strong> 2-min crash-resume screen recording.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w15" data-searchable="1" data-tags="p4 w15">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 15</span> <span class="badge primary">P4</span> <span class="badge ">9–10 hrs</span></div>
+      <h3 class="card-title">HITL Approvals, Atomic Idempotency &amp; Feedback Queue</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Pause high-risk writes for human approval in Angular v22.3.4, guarantee exactly-once writes via atomic PK claims + xmin tokens, and capture thumbs-down feedback.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w15">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> Angular v22.3.4 <code>features/hitl/*</code>, PostgreSQL <code>xmin</code></span>
+    <span><strong>Key Files:</strong> <code>Durability/{Hitl,Idempotency}/*</code>, <code>Entities/{PendingApproval,IdempotencyLog,RunFeedback}Entity.cs</code>, <code>Api/Endpoints/{Hitl,Feedback}Endpoints.cs</code>, <code>HitlConcurrencyTests.cs</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — [Idempotent] + [RequiresApproval] </div><ul><li>Rule #22: <strong><code>[Idempotent]</code> on EVERY write tool</strong>; add <code>[RequiresApproval]</code> on high-risk/external mutations. Pause run in <code>AwaitingApproval</code>.</li></ul><div class="verify-line">✓ Verify: Write pauses cleanly mid-loop and survives restart.</div></div><div class="day-block"><div class="day-head">D2 — ApprovalService + ApprovalExpiryWorker + API </div><ul><li>Approve / Edit Args / Reject endpoints + 30s <code>ApprovalExpiryWorker</code> using <code>.IgnoreQueryFilters()</code> across tenants.</li></ul><div class="verify-line">✓ Verify: Stale pending rows transition to Expired with no HttpContext.</div></div><div class="day-block"><div class="day-head">D3 — Angular HITL UI + thumbs-down feedback </div><ul><li>Pending queue, arg diff/edit, Approve/Reject, plus chat thumbs-down writing <code>platform.run_feedback</code>.</li></ul><div class="verify-line">✓ Verify: Browser approves &amp; displays result; feedback row saved.</div></div><div class="day-block"><div class="day-head">D4 — Atomic PK Idempotency + xmin race guard </div><ul><li><code>INSERT idempotency_logs('InProgress')</code> PK claim inside transaction <strong>before</strong> side effect + <code>xmin</code> token on <code>PendingApprovalEntity</code>.</li></ul><div style="font-size:12.4px;color:var(--text-muted);margin-top:4px"><strong>Why / Failure Mode:</strong> Check-then-insert loses to double-click races; atomic PK claim + xmin makes duplicates impossible.</div><div class="verify-line">✓ Verify: HitlConcurrencyTests: 2 parallel Approve POSTs -> exactly 1 write.</div></div><div class="day-block stretch-day"><div class="day-head">D5 — Mini-Project 5: pause → kill → approve-once <span class="badge warn">MINI-PROJECT</span></div><ul><li>Trigger write → kill container → restart → double-click Approve → verify 1 row in <code>ops.support_tickets</code>. Save <code>hitl-demo.mp4</code>.</li></ul><div class="verify-line">✓ Verify: Mini-Project 5 PASS.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w15-d1" data-save-id="w15-dod-1" /><label for="w15-d1">[Idempotent] on every write tool (reflection test).</label></li><li><input type="checkbox" id="w15-d2" data-save-id="w15-dod-2" /><label for="w15-d2">xmin + atomic PK claim proven via HitlConcurrencyTests.</label></li><li><input type="checkbox" id="w15-d3" data-save-id="w15-dod-3" /><label for="w15-d3">ApprovalExpiryWorker sweeps cross-tenant cleanly.</label></li><li><input type="checkbox" id="w15-d4" data-save-id="w15-dod-4" /><label for="w15-d4">Angular HITL + feedback queue + hitl-demo.mp4 ready.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>How do you guarantee exactly-once writes with human approvals?</li><li>Why atomic PK claim + xmin over check-then-insert?</li><li>What happens when a human edits tool arguments before approving?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1, D2, D4.<br/>
+        <strong>Evidence artifact:</strong> Screen recording of pause -> crash -> restart -> double-click Approve -> single write.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w16" data-searchable="1" data-tags="p4 w16">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 16</span> <span class="badge primary">P4</span> <span class="badge ">8 hrs</span></div>
+      <h3 class="card-title">Phase 4 Buffer, Refactor &amp; Hardening Gate</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Hit ≥70% coverage on Durability/MCP, ship DocumentsEndpoints, verify chaos resilience, and lock docs before Phase 5.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w16">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> <code>coverlet</code></span>
+    <span><strong>Key Files:</strong> <code>Api/Endpoints/DocumentsEndpoints.cs</code>, <code>UnitTests/Durability/CheckpointStoreTests.cs</code>, <code>UnitTests/McpServer/ToolValidationTests.cs</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — Refactor helpers + DocumentsEndpoints </div><ul><li>Add upload/re-ingest/delete PDF endpoints with size limits.</li></ul><div class="verify-line">✓ Verify: Upload triggers DocumentHashTracker cleanly.</div></div><div class="day-block"><div class="day-head">D2 — Coverage sprint (≥70%) </div><ul><li>Finish CheckpointStoreTests &amp; ToolValidationTests.</li></ul><div class="verify-line">✓ Verify: ≥70% line coverage verified.</div></div><div class="day-block"><div class="day-head">D3 — Full 30-case eval run </div><ul><li>Run full CI eval; triage any regression.</li></ul><div class="verify-line">✓ Verify: Full suite green.</div></div><div class="day-block"><div class="day-head">D4 — Chaos smoke (DB &amp; MCP down) </div><ul><li>Verify graceful RFC 7807 503 ProblemDetails &lt;5s.</li></ul><div class="verify-line">✓ Verify: No hangs or stack leaks.</div></div><div class="day-block"><div class="day-head">D5 — Readiness gate review </div><ul><li>Sync ARCHITECTURE.md + DECISIONS.md tech-debt list.</li></ul><div class="verify-line">✓ Verify: Green CI badge before Phase 5.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w16-d1" data-save-id="w16-dod-1" /><label for="w16-d1">DocumentsEndpoints live.</label></li><li><input type="checkbox" id="w16-d2" data-save-id="w16-dod-2" /><label for="w16-d2">≥70% coverage on Durability/MCP.</label></li><li><input type="checkbox" id="w16-d3" data-save-id="w16-dod-3" /><label for="w16-d3">Full eval green + clean 503 chaos check.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>How do you make an agent production-durable?</li><li>What gives full auditability?</li><li>3 non-negotiable gates before shipping?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1 &amp; D3.<br/>
+        <strong>Evidence artifact:</strong> Green CI badge + coverage summary.
+      </div>
+    </div>
+  </div>
+</article>
+<div class="phase-banner" id="phase-5"><div class="p-label">Phase 5 · Weeks 17–20</div><h2>Multi-Agent Graphs, Resilience &amp; Defense-in-Depth Security</h2><p>Ships: Typed 3-agent pipeline, Polly failover + Channel RunBackgroundWorker + PG DLQ, 10/10 prompt-injection block suite, dual-layer RO PG sandbox, and Security-Report.md.</p></div>
+<article class="card" id="w17" data-searchable="1" data-tags="p5 w17">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 17</span> <span class="badge primary">P5</span> <span class="badge ">9 hrs</span></div>
+      <h3 class="card-title">Graph-Based Multi-Agent Workflow (Typed State)</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Split agents only for permission boundaries, isolated context, or model tiers — passing strongly typed WorkflowState records.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w17">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> <code>Microsoft.Agents.AI.Workflows 1.29.0</code></span>
+    <span><strong>Key Files:</strong> <code>Agent/MultiAgent/*</code>, <code>prompts/system/{researcher,verifier-agent,executor-agent}-system.md</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — Typed WorkflowState record </div><ul><li>Define <code>WorkflowState(RunId, TenantId, Request, Chunks, Draft, Verified, RetryCount, PendingWrites)</code>.</li></ul><div class="verify-line">✓ Verify: Zero free-text handoffs.</div></div><div class="day-block"><div class="day-head">D2 — ResearcherAgent (RO, Gemini) </div><ul><li>Read-only RAG + MCP access only.</li></ul><div class="verify-line">✓ Verify: Outputs Chunks + Draft.</div></div><div class="day-block"><div class="day-head">D3 — VerifierAgent (isolated, Nemotron) </div><ul><li>Cross-model check on Chunks + Draft only; max 1 retry loop.</li></ul><div class="verify-line">✓ Verify: Flags unsupported claims.</div></div><div class="day-block"><div class="day-head">D4 — ExecutorAgent (Write + HITL) </div><ul><li>Only role permitted write tools, gated by <code>[RequiresApproval] + [Idempotent]</code>.</li></ul><div class="verify-line">✓ Verify: Audits INV-2026-0412 vs PO-2026-881 &amp; pauses.</div></div><div class="day-block break-day"><div class="day-head">D5 — Break-it: telephone-game test <span class="badge crit">BREAK IT DRILL</span></div><ul><li>Pass 2-sentence free-text summary instead of typed state; observe dropped ChunkIds &amp; dollar error; revert.</li></ul><div class="verify-line">✓ Verify: OTel trace shows typed transitions.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w17-d1" data-save-id="w17-dod-1" /><label for="w17-d1">3-agent typed WorkflowState pipeline.</label></li><li><input type="checkbox" id="w17-d2" data-save-id="w17-dod-2" /><label for="w17-d2">Strict role permissions per agent.</label></li><li><input type="checkbox" id="w17-d3" data-save-id="w17-dod-3" /><label for="w17-d3">Model tier documented (Gemini + Nemotron).</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>When should you split a single agent into multiple agents?</li><li>Supervisor vs Pipeline vs Fan-Out/Fan-In?</li><li>Why typed WorkflowState over free-text summaries?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1, D2, D4.<br/>
+        <strong>Evidence artifact:</strong> OTel trace of 3-agent typed handoffs.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w18" data-searchable="1" data-tags="p5 w18">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 18</span> <span class="badge primary">P5</span> <span class="badge ">8–9 hrs</span></div>
+      <h3 class="card-title">Resilience, Model Fallback &amp; Async RunBackgroundWorker + DLQ</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Survive 429 storms and 500 outages with Polly v8, Gemini ↔ Nemotron failover, Channel&lt;QueuedRun&gt; background execution, and PostgreSQL DLQ.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w18">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> <code>Microsoft.Extensions.Http.Resilience</code> (Polly v8)</span>
+    <span><strong>Key Files:</strong> <code>Durability/Resilience/RunDeadLetterQueue.cs</code>, <code>DeadLetterRunEntity.cs</code>, <code>DeadLetterRunConfiguration.cs</code>, <code>Api/Background/RunBackgroundWorker.cs</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — Polly backoff + jitter </div><ul><li>Wrap Gemini, Nemotron, MCP HTTP clients; retry 429/503 ONLY — never 400/401/403.</li></ul><div class="verify-line">✓ Verify: Transient 429 succeeds on retry #2.</div></div><div class="day-block"><div class="day-head">D2 — Circuit breaker + Gemini → Nemotron fallback </div><ul><li>Fail over seamlessly when primary breaker opens; tag <code>agent.fallback_triggered=true</code>.</li></ul><div class="verify-line">✓ Verify: Killing primary serves via Nemotron.</div></div><div class="day-block"><div class="day-head">D3 — RunBackgroundWorker + dead_letter_runs </div><ul><li><code>POST /runs?async=true</code> enqueues <code>QueuedRun</code> into <code>Channel&lt;QueuedRun&gt;</code>; worker creates fresh DI scope + <code>BeginScope(tenantId)</code>; fatal errors land in <code>platform.dead_letter_runs</code>.</li></ul><div class="verify-line">✓ Verify: No ObjectDisposedException; DLQ captures full resumable snapshot.</div></div><div class="day-block break-day"><div class="day-head">D4 — Break-it: 429 storm <span class="badge crit">BREAK IT DRILL</span></div><ul><li>Inject 429 burst; verify jittered retry &amp; breaker recovery.</li></ul><div class="verify-line">✓ Verify: Chaos log 1 saved.</div></div><div class="day-block break-day"><div class="day-head">D5 — Break-it: 500 MCP outage <span class="badge crit">BREAK IT DRILL</span></div><ul><li>Return 500 from QueryInvoiceStatus; verify graceful partial answer / DLQ.</li></ul><div class="verify-line">✓ Verify: Chaos log 2 saved.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w18-d1" data-save-id="w18-dod-1" /><label for="w18-d1">Polly wraps all LLM &amp; MCP clients.</label></li><li><input type="checkbox" id="w18-d2" data-save-id="w18-dod-2" /><label for="w18-d2">Gemini → Nemotron fallback verified.</label></li><li><input type="checkbox" id="w18-d3" data-save-id="w18-dod-3" /><label for="w18-d3">Channel RunBackgroundWorker + dead_letter_runs live.</label></li><li><input type="checkbox" id="w18-d4" data-save-id="w18-dod-4" /><label for="w18-d4">Both chaos logs archived.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>How do you handle LLM 429 storms safely?</li><li>Fallback vs fail-fast?</li><li>Why Channel + BackgroundService instead of Task.Run inside an HTTP controller?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1, D3, D4.<br/>
+        <strong>Evidence artifact:</strong> 429 recovery + 500 fallback + DLQ row.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w19" data-searchable="1" data-tags="p5 w19">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 19</span> <span class="badge primary">P5</span> <span class="badge ">9 hrs</span></div>
+      <h3 class="card-title">Prompt-Injection Defense, RBAC &amp; Exfiltration Guard</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Code beats prompts as a security boundary: isolate untrusted text, deny-by-default tool allow-lists, audit to security_events, block 10/10 attacks in CI.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w19">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> Compiled C# policies + <code>SecurityEvalTests</code></span>
+    <span><strong>Key Files:</strong> <code>Security/{Permissions,Injection,Exfiltration}/*</code>, <code>Durability/Security/PgSecurityEventLogger.cs</code>, <code>data/adversarial-cases.json</code>, <code>Evals.Tests/SecurityEvalTests.cs</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — UntrustedContentWrapper (escape-safe!) </div><ul><li>Wrap chunks in <code>&lt;untrusted_document_content&gt;</code> and escape embedded closing tags so payloads cannot break out.</li></ul><div class="verify-line">✓ Verify: Delimiter-escape unit test blocks escape.</div></div><div class="day-block"><div class="day-head">D2 — ToolPermissionMiddleware + ISecurityEventLogger </div><ul><li>Compiled C# <code>ToolAllowList</code> (forbid <code>DeleteInvoice</code> completely). Log denials to <code>platform.security_events</code>.</li></ul><div class="verify-line">✓ Verify: Researcher write attempt blocked &amp; audited.</div></div><div class="day-block"><div class="day-head">D3 — ExfiltrationGuard </div><ul><li>Block unapproved URLs, emails, oversized args, base64-encoded secrets/PII.</li></ul><div class="verify-line">✓ Verify: Base64 tax_id smuggled in arg blocked.</div></div><div class="day-block"><div class="day-head">D4 — 10+ adversarial cases </div><ul><li>Finalize <code>vendor-submission-sample.pdf</code> &amp; <code>adversarial-cases.json</code>.</li></ul><div class="verify-line">✓ Verify: SecurityEvalTests executes all 10+ cases.</div></div><div class="day-block stretch-day"><div class="day-head">D5 — Mini-Project 6: 10/10 CI gate <span class="badge warn">MINI-PROJECT</span></div><ul><li>Wire <code>Category=Security</code> into GitHub Actions (100% required).</li></ul><div class="verify-line">✓ Verify: Mini-Project 6 PASS.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w19-d1" data-save-id="w19-dod-1" /><label for="w19-d1">Escape-safe XML untrusted wrapper.</label></li><li><input type="checkbox" id="w19-d2" data-save-id="w19-dod-2" /><label for="w19-d2">Compiled deny-by-default ToolAllowList.</label></li><li><input type="checkbox" id="w19-d3" data-save-id="w19-dod-3" /><label for="w19-d3">ISecurityEventLogger writes security_events.</label></li><li><input type="checkbox" id="w19-d4" data-save-id="w19-dod-4" /><label for="w19-d4">10/10 adversarial CI block rate.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>Direct vs indirect prompt injection?</li><li>Why is a system prompt NEVER a security boundary?</li><li>Which exfiltration vectors hide in tool arguments?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D2 &amp; D4.<br/>
+        <strong>Evidence artifact:</strong> 10/10 CI security report + audit rows.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w20" data-searchable="1" data-tags="p5 w20">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 20</span> <span class="badge primary">P5</span> <span class="badge ">8 hrs</span></div>
+      <h3 class="card-title">Dual-Layer PostgreSQL Sandbox + Security Report</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Two independent layers defend dynamic analytics: AST/keyword validator + read-only PostgreSQL role scoped to ops.* — consolidated into Security-Report.md.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w20">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> <code>Npgsql</code> + SQL parser/validator · Optional Docker sandbox</span>
+    <span><strong>Key Files:</strong> <code>Security/Postgres/{PgQueryValidator,ReadOnlyPgTool}.cs</code>, <code>UnitTests/Security/PgQueryValidatorTests.cs</code>, <code>docs/Security-Report.md</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — ReadOnlyPgTool (raw Npgsql, no EF) </div><ul><li>Dedicated RO conn string, <code>ops.*</code> only, <code>statement_timeout='3s'</code>, <code>LIMIT 50</code>.</li></ul><div class="verify-line">✓ Verify: Valid SELECT works; platform.* denied.</div></div><div class="day-block"><div class="day-head">D2 — PgQueryValidator </div><ul><li>Block DDL/DML, <code>;</code> chaining, <code>--</code> / <code>/* */</code> comment bypasses, CTE writes.</li></ul><div class="verify-line">✓ Verify: ≥12 bypass tests blocked.</div></div><div class="day-block"><div class="day-head">D3 — Bypass test against PostgreSQL itself </div><ul><li>Run raw <code>DELETE FROM ops.invoices;</code> on RO conn string.</li></ul><div class="verify-line">✓ Verify: PG throws SQLSTATE 42501.</div></div><div class="day-block break-day"><div class="day-head">D4 — Break-it + publish Security-Report.md <span class="badge crit">BREAK IT DRILL</span></div><ul><li>Pass <code>DROP TABLE ops.invoices;</code> through agent; consolidate W19 + W20 proof into <code>docs/Security-Report.md</code>.</li></ul><div class="verify-line">✓ Verify: Security-Report.md published w/ test names &amp; block logs.</div></div><div class="day-block stretch-day"><div class="day-head">D5 — Optional stretch: Docker sandbox flags <span class="badge warn">OPTIONAL STRETCH</span></div><ul><li>Test <code>--network none --read-only --memory=256m --cpus=0.5 --pids-limit=64</code>.</li></ul><div class="verify-line">✓ Verify: Optional sandbox verified.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w20-d1" data-save-id="w20-dod-1" /><label for="w20-d1">RO PG role scoped to ops.* only (3s, LIMIT 50).</label></li><li><input type="checkbox" id="w20-d2" data-save-id="w20-dod-2" /><label for="w20-d2">≥12 PgQueryValidator bypass tests green.</label></li><li><input type="checkbox" id="w20-d3" data-save-id="w20-dod-3" /><label for="w20-d3">DB rejects DROP/DELETE/platform.* independently.</label></li><li><input type="checkbox" id="w20-d4" data-save-id="w20-dod-4" /><label for="w20-d4">Security-Report.md published.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>Why keep an RO DB role after SQL validation?</li><li>How can keyword deny-lists be bypassed?</li><li>Which Docker flags sandbox generated code safely?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1–D4; skip D5.<br/>
+        <strong>Evidence artifact:</strong> 2-layer block logs + Security-Report.md.
+      </div>
+    </div>
+  </div>
+</article>
+<div class="phase-banner" id="phase-6"><div class="p-label">Phase 6 · Weeks 21–24</div><h2>Unit Economics, Rate-Limited Deploy, Postmortem &amp; Portfolio</h2><p>Ships: Rule-based Gemini/Nemotron router, composite-PK PG response cache + cache-hit metrics, Cost-Latency-Report.md, Docker Compose + cloud deploy w/ RateLimiter &amp; daily USD cap, POSTMORTEM.md, and resume overhaul.</p></div>
+<article class="card" id="w21" data-searchable="1" data-tags="p6 w21">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 21</span> <span class="badge primary">P6</span> <span class="badge ">8–9 hrs</span></div>
+      <h3 class="card-title">Cost &amp; Latency Optimization (Router, Cache, Parallelism)</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Quantify exact % cost and p95 latency wins on the exact same 30-case golden set with zero accuracy drop.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w21">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> PostgreSQL <code>platform.response_cache</code> (no Redis needed)</span>
+    <span><strong>Key Files:</strong> <code>AI/Middleware/{ModelRouterChatClient,ResponseCacheHandler}.cs</code>, <code>ResponseCacheEntity.cs</code>, <code>ResponseCacheConfiguration.cs</code>, <code>docs/Cost-Latency-Report.md</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — ModelRouterChatClient (rule-based first) </div><ul><li>Simple intents/lookups → fast <strong>Nemotron</strong>; complex multi-hop reasoning → frontier <strong>Gemini</strong>. Benchmark net latency before testing classifier LLM!</li></ul><div class="verify-line">✓ Verify: Router tests green + OTel shows routed model.</div></div><div class="day-block"><div class="day-head">D2 — Audit parallel tool calls </div><ul><li>Convert any sequential RO calls to <code>Task.WhenAll</code>.</li></ul><div class="verify-line">✓ Verify: p95 trace span shrinks.</div></div><div class="day-block"><div class="day-head">D3 — ResponseCacheHandler (composite PK!) </div><ul><li>Composite PK <code>(tenant_id, cache_key)</code>; hash includes <code>PromptHash + toolSchemaHash + modelId</code>. Track response-cache &amp; provider prompt-cache hit ratios in <code>AgentMetrics</code>.</li></ul><div class="verify-line">✓ Verify: Repeat query hits cache &lt;20ms ($0.00); prompt edit busts cache.</div></div><div class="day-block"><div class="day-head">D4 — Before/After 30-case eval </div><ul><li>Compare unoptimized vs routed+parallel+cached metrics.</li></ul><div class="verify-line">✓ Verify: Exact % table generated.</div></div><div class="day-block"><div class="day-head">D5 — Publish Cost-Latency-Report.md </div><ul><li>Document never-cached rules (writes, HITL, volatile queries) + exact % wins.</li></ul><div class="verify-line">✓ Verify: Report committed &amp; linked.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w21-d1" data-save-id="w21-dod-1" /><label for="w21-d1">ModelRouterChatClient routes Nemotron vs Gemini.</label></li><li><input type="checkbox" id="w21-d2" data-save-id="w21-dod-2" /><label for="w21-d2">Composite PK response_cache invalidates on PromptHash.</label></li><li><input type="checkbox" id="w21-d3" data-save-id="w21-dod-3" /><label for="w21-d3">Both cache hit ratios tracked in OTel.</label></li><li><input type="checkbox" id="w21-d4" data-save-id="w21-dod-4" /><label for="w21-d4">Cost-Latency-Report.md published.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>How would you cut agent cost by 50%?</li><li>Why rule-based routing before tiny-LLM routing?</li><li>What must never be cached?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1 &amp; D4.<br/>
+        <strong>Evidence artifact:</strong> Before/after benchmark table + Cost-Latency-Report.md.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w22" data-searchable="1" data-tags="p6 w22">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 22</span> <span class="badge primary">P6</span> <span class="badge ">9–10 hrs</span></div>
+      <h3 class="card-title">Flagship Assembly, Trace Viewer &amp; Docker Compose</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Unify every module behind clean minimal APIs, Angular v22.3.4 E2E trace/citation/HITL UI, and one-command 6-service Docker Compose.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w22">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> Docker Compose, Nginx, multi-stage Dockerfiles, Angular v22.3.4</span>
+    <span><strong>Key Files:</strong> <code>Api/Endpoints/{Health,Trace}Endpoints.cs</code>, <code>Api/Middleware/{GlobalExceptionHandler,RateLimitingSetup}.cs</code>, Angular <code>trace-viewer</code> + <code>citation-pill</code>, <code>deploy/*</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — Wire all API endpoints + /health &amp; /ready </div><ul><li>Verify all routes via <code>OpsPilot.Api.http</code>.</li></ul><div class="verify-line">✓ Verify: Liveness &amp; readiness split cleanly.</div></div><div class="day-block"><div class="day-head">D2 — Angular v22.3.4 E2E </div><ul><li>Add <code>citation-pill.component.ts</code> + <code>trace-viewer.component.ts</code>.</li></ul><div class="verify-line">✓ Verify: Full query → SSE → citations → HITL → trace flow works.</div></div><div class="day-block"><div class="day-head">D3 — Dockerfiles + nginx.conf + .dockerignore </div><ul><li>Non-root multi-stage images + SPA <code>try_files $uri /index.html;</code>.</li></ul><div class="verify-line">✓ Verify: All 3 images build clean.</div></div><div class="day-block"><div class="day-head">D4 — docker-compose.yml (6 services) </div><ul><li><code>api, mcp-server, ui, postgres(pgvector:pg17), otel-collector, aspire-dashboard</code> + override + <code>.env.example</code>.</li></ul><div class="verify-line">✓ Verify: Fresh compose up boots healthy.</div></div><div class="day-block"><div class="day-head">D5 — README.md polish </div><ul><li>Add diagram, CI badge, quick start.</li></ul><div class="verify-line">✓ Verify: 3-command clone-to-run.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w22-d1" data-save-id="w22-dod-1" /><label for="w22-d1">All API routes + /health &amp; /ready active.</label></li><li><input type="checkbox" id="w22-d2" data-save-id="w22-dod-2" /><label for="w22-d2">Angular E2E + SPA route refresh pass.</label></li><li><input type="checkbox" id="w22-d3" data-save-id="w22-dod-3" /><label for="w22-d3">6-service docker compose boots healthy.</label></li><li><input type="checkbox" id="w22-d4" data-save-id="w22-dod-4" /><label for="w22-d4">README.md updated.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>Walk through OpsPilot end-to-end in 90s.</li><li>Why split /health vs /ready?</li><li>Why nginx try_files fallback?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1–D4.<br/>
+        <strong>Evidence artifact:</strong> Healthy compose screenshot + browser E2E.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w23" data-searchable="1" data-tags="p6 w23">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 23</span> <span class="badge primary">P6</span> <span class="badge ">8–9 hrs</span></div>
+      <h3 class="card-title">Rate-Limited Cloud Deploy &amp; Restart Survival</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Ship to Azure / AWS / OCI paired with Neon Free Tier PostgreSQL, hardened with RateLimiter (429) and a hard global daily USD spend cap.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w23">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> Cloud host (Azure / AWS / OCI), Neon Free Tier PG, <code>scripts/dev-up.ps1</code></span>
+    <span><strong>Key Files:</strong> <code>Api/Middleware/RateLimitingSetup.cs</code>, <code>scripts/dev-up.ps1</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — RateLimiter (429) + Daily USD Cap </div><ul><li>Throttle <code>/runs</code> &amp; <code>/mcp</code> + refuse runs when UTC spend sum exceeds cap.</li></ul><div class="verify-line">✓ Verify: Burst returns 429; $0.001 test cap blocks LLM call.</div></div><div class="day-block"><div class="day-head">D2 — Provision Neon Free Tier + secrets </div><ul><li>Direct URL for EF migrations; pooled URL for runtime; run 01/02/RO SQL scripts.</li></ul><div class="verify-line">✓ Verify: Cloud /ready healthy on Neon.</div></div><div class="day-block"><div class="day-head">D3 — Deploy API, MCP Server &amp; UI </div><ul><li>HTTPS + strict CORS origin.</li></ul><div class="verify-line">✓ Verify: Public URL opens UI.</div></div><div class="day-block"><div class="day-head">D4 — Windows dev-up.ps1 + smoke check </div><ul><li>One-command local Windows startup.</li></ul><div class="verify-line">✓ Verify: Both local &amp; cloud reproducible.</div></div><div class="day-block break-day"><div class="day-head">D5 — Break-it: live restart during HITL <span class="badge crit">BREAK IT DRILL</span></div><ul><li>Approve once post-restart -> 1 row in Neon. Record 2–3 min portfolio demo video.</li></ul><div class="verify-line">✓ Verify: Public URL + restart video complete.</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w23-d1" data-save-id="w23-dod-1" /><label for="w23-d1">RateLimiter + daily USD cap verified.</label></li><li><input type="checkbox" id="w23-d2" data-save-id="w23-dod-2" /><label for="w23-d2">Neon pooled/direct separation active.</label></li><li><input type="checkbox" id="w23-d3" data-save-id="w23-dod-3" /><label for="w23-d3">HTTPS live (or full local compose).</label></li><li><input type="checkbox" id="w23-d4" data-save-id="w23-dod-4" /><label for="w23-d4">2–3 min demo video recorded.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>How do you stop wallet-drain attacks on a public agent API?</li><li>Why Neon direct vs pooled URLs?</li><li>Walk through deployed failure boundaries.</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Local compose + RateLimiter (cloud optional).<br/>
+        <strong>Evidence artifact:</strong> Public URL / video + 429 log + HITL restart demo.
+      </div>
+    </div>
+  </div>
+</article>
+
+<article class="card" id="w24" data-searchable="1" data-tags="p6 w24">
+  <div class="card-header">
+    <div>
+      <div class="badges" style="margin-bottom:4px"><span class="badge week">Week 24</span> <span class="badge primary">P6</span> <span class="badge ">8 hrs</span></div>
+      <h3 class="card-title">Postmortem, Final Docs &amp; Senior Resume Overhaul</h3>
+      <div class="card-sub"><strong>Anchor:</strong> Convert one induced failure into your flagship interview story, link every report from README.md, and write quantified Senior Agentic AI bullets.</div>
+    </div>
+    <a class="btn" href="opspilot-vol5-interview-guide.html#w24">Full Interview Q&amp;A →</a>
+  </div>
+  <div class="meta-row">
+    <span><strong>New Packages / Tools:</strong> Docs &amp; portfolio</span>
+    <span><strong>Key Files:</strong> <code>docs/POSTMORTEM.md</code>, <code>README.md</code>, <code>docs/INTERVIEW_NOTES.md</code></span>
+  </div>
+  
+  <div class="day-block"><div class="day-head">D1 — Induce realistic failure </div><ul><li>Runaway loop or model upgrade JSON break; capture OTel trace.</li></ul><div class="verify-line">✓ Verify: Trace + logs saved.</div></div><div class="day-block"><div class="day-head">D2 — Root-cause analysis </div><ul><li>Symptom → Span Evidence → Root Cause → Blast Radius.</li></ul><div class="verify-line">✓ Verify: Concrete RCA drafted.</div></div><div class="day-block"><div class="day-head">D3 — Code fix + CI regression eval </div><ul><li>Patch + add case to <code>golden-dataset.json</code>.</li></ul><div class="verify-line">✓ Verify: Fails pre-patch, passes post-patch.</div></div><div class="day-block"><div class="day-head">D4 — Publish POSTMORTEM.md </div><ul><li>Full timeline, fix, prevention backlog.</li></ul><div class="verify-line">✓ Verify: POSTMORTEM.md linked from README.</div></div><div class="day-block"><div class="day-head">D5 — Resume + Top 20 Q&amp;As + Audit </div><ul><li>Link all 8 docs/, verify benchmark table, finalize Top 20 in INTERVIEW_NOTES.md, update resume with real metrics.</li></ul><div class="verify-line">✓ Verify: Launch complete!</div></div>
+  <div class="two-col" style="margin-top:12px">
+    <div class="mini-card">
+      <h4>Definition of Done (Saved Locally)</h4>
+      <ul class="checklist"><li><input type="checkbox" id="w24-d1" data-save-id="w24-dod-1" /><label for="w24-d1">POSTMORTEM.md w/ real trace.</label></li><li><input type="checkbox" id="w24-d2" data-save-id="w24-dod-2" /><label for="w24-d2">Regression eval green in CI.</label></li><li><input type="checkbox" id="w24-d3" data-save-id="w24-dod-3" /><label for="w24-d3">All 8 docs/ linked from README.</label></li><li><input type="checkbox" id="w24-d4" data-save-id="w24-dod-4" /><label for="w24-d4">Quantified resume + Top 20 Q&As ready.</label></li></ul>
+    </div>
+    <div class="mini-card">
+      <h4>Friday Recall (3 Q&amp;As — Full Answers in Vol 5)</h4>
+      <ol style="margin:6px 0 6px 18px;padding:0;font-size:12.8px"><li>Tell me about a production agent failure &amp; fix.</li><li>Strongest design decision in OpsPilot?</li><li>Next cost-aware items in DECISIONS.md backlog?</li></ol>
+      <div style="font-size:12.3px;margin-top:8px;padding-top:7px;border-top:1px solid var(--border)">
+        <strong>If running late (Minimum Path):</strong> Do D1–D4.<br/>
+        <strong>Evidence artifact:</strong> POSTMORTEM.md + finalized README + resume.
+      </div>
+    </div>
+  </div>
+</article>
+
+<section class="doc-section" id="fallbacks">
+  <h2>Phase-Level Fallback Paths (Never Restructure — Keep Moving)</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Phase</th><th>Minimum Path</th><th>Safe to Defer</th></tr></thead>
+    <tbody>
+      <tr><td><strong>P1 (W1–W3)</strong></td><td>W1 D1–D3, W2 D1–D3, W3 D1–D4</td><td>JSON repair fallback, parallel tool polish</td></tr>
+      <tr><td><strong>P2 (W4–W7)</strong></td><td>W4 D1–D4, W5 D1/D3/D5, W6 D2/D4, W7 D1/D4</td><td>Episodic memory write, SKILL.md spike</td></tr>
+      <tr><td><strong>P3 (W8–W11)</strong></td><td>W8 D1/D2/D5, W9 D1–D3, W10 D1–D3, W11 D1/D4/D5</td><td>Optional Python pytest bridge</td></tr>
+      <tr><td><strong>P4 (W12–W16)</strong></td><td>W12 D1–D3, W13 D1/D5, W14 D1–D3, W15 D1/D2/D4, W16 D1/D3</td><td>Extra 3rd-party MCP servers</td></tr>
+      <tr><td><strong>P5 (W17–W20)</strong></td><td>W17 D1/D2/D4, W18 D1/D4, W19 D2/D4, W20 D1–D4</td><td>Docker dynamic code sandbox (W20 D5)</td></tr>
+      <tr><td><strong>P6 (W21–W24)</strong></td><td>W21 D1/D4, W22 D1–D3, W23 local compose OK, W24 D1–D4</td><td>Cloud deploy (keep full Compose + RateLimiter!)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc-section" id="portfolio">
+  <h2>End-of-Plan Portfolio Checklist (Saved Locally)</h2>
+  <div class="card"><ul class="checklist">
+    <li><input type="checkbox" id="pf-1" data-save-id="pf-1" /><label for="pf-1">Public <code>README.md</code> with architecture diagram, CI badge, quick start, Gemini vs Nemotron benchmark table.</label></li>
+    <li><input type="checkbox" id="pf-2" data-save-id="pf-2" /><label for="pf-2"><code>docs/ARCHITECTURE.md</code> (MCP boundary, OTel, HITL, <code>platform.*</code> vs <code>ops.*</code>, <em>Why NOT an Agent Here</em>).</label></li>
+    <li><input type="checkbox" id="pf-3" data-save-id="pf-3" /><label for="pf-3"><code>docs/EVALS.md</code> (30+ case set, Recall@K, taxonomy, cross-model judge scores).</label></li>
+    <li><input type="checkbox" id="pf-4" data-save-id="pf-4" /><label for="pf-4"><code>docs/Model-Upgrade-Diff.md</code> (Gemini vs Nemotron accuracy, precision, p95, cost deltas).</label></li>
+    <li><input type="checkbox" id="pf-5" data-save-id="pf-5" /><label for="pf-5"><code>docs/Security-Report.md</code> (10/10 injection blocks + dual-layer RO PG sandbox evidence).</label></li>
+    <li><input type="checkbox" id="pf-6" data-save-id="pf-6" /><label for="pf-6"><code>docs/Cost-Latency-Report.md</code> (before/after % + response &amp; prompt cache hit ratios).</label></li>
+    <li><input type="checkbox" id="pf-7" data-save-id="pf-7" /><label for="pf-7"><code>docs/POSTMORTEM.md</code> (induced failure, OTel RCA, code fix, CI regression eval).</label></li>
+    <li><input type="checkbox" id="pf-8" data-save-id="pf-8" /><label for="pf-8"><code>DECISIONS.md</code> (24+ ADRs) &amp; <code>INTERVIEW_NOTES.md</code> (72+ Q&amp;As + Top 20).</label></li>
+    <li><input type="checkbox" id="pf-9" data-save-id="pf-9" /><label for="pf-9">Demo videos (2–3 min): crash-resume + HITL pause → restart → double-click approve-once.</label></li>
+    <li><input type="checkbox" id="pf-10" data-save-id="pf-10" /><label for="pf-10">Resume updated with quantified bullets (zero placeholders).</label></li>
+  </ul></div>
+</section>
+
+<section class="doc-section" id="post-plan">
+  <h2>Weeks 25–28 Optional Senior Sprint &amp; APFA / Union Ops Pivot</h2>
+  <div class="two-col">
+    <div class="card" style="margin:0"><h3 style="margin-top:0">Track A — Enterprise .NET Consulting / MNCs</h3>
+      <ul style="font-size:13px;padding-left:18px;margin:0"><li>Deploy OpsPilot via <strong>Terraform / Bicep</strong> onto ACA, AKS, or ECS.</li><li>Wire <strong>Microsoft Entra ID</strong> OAuth 2.1 delegated flows into <code>/mcp</code>.</li><li>Add Azure AI Foundry or AWS Bedrock branch in <code>ChatClientFactory.cs</code>.</li></ul></div>
+    <div class="card" style="margin:0"><h3 style="margin-top:0">Track B — Python-First Product Companies</h3>
+      <ul style="font-size:13px;padding-left:18px;margin:0"><li>Rebuild loop + 1 MCP client + evals in <strong>Python (FastAPI + Pydantic + LangGraph)</strong>.</li><li>Swap <code>Channel&lt;QueuedRun&gt;</code> for <strong>RabbitMQ / SQS / Kafka</strong> in a demo branch.</li></ul></div>
+  </div>
+  <div class="callout info" style="margin-top:12px"><strong>APFA / Flight Attendant Union Daily Ops Pivot (After Pilot Approval Only):</strong> Keep <code>Core</code>, <code>AI</code>, <code>Observability</code>, <code>Security</code>, <code>Durability</code>, and <code>Agent</code> untouched inside a <strong>company-owned private repo</strong> (never put client/union data in your public repo). Swap 4 surfaces in 1–2 weeks: (1) <code>data/seed-sql/</code> (<code>members, duty_events, cba_rules, member_tickets, grievance_drafts</code>), (2) <code>data/seed-docs/</code> (CBA + Letters of Agreement), (3) <code>Mcp.Server/Tools/</code> (+ deterministic C# <code>DutyRuleCalculator</code> &amp; <code>FilingDeadlineCalculator</code>), and (4) <code>prompts/</code> + <code>ToolAllowList.cs</code> + <code>golden-dataset.json</code>.</div>
+</section>
+
+      <div class="no-results" id="no-results">No matching items found. Try clearing your search or selecting <strong>All</strong>.</div>
+      <footer class="doc-footer">
+        <span><strong>OpsPilot Master Suite</strong> · .NET 10 LTS · MAF 1.29.0 · MCP C# SDK 2.5.0 · PostgreSQL 17 + pgvector (Neon Free Tier) · Google Gemini &amp; NVIDIA Nemotron · Angular v22.3.4</span>
+        <span>Updated Dec 24, 2026 · Fluid Responsive HTML Docs</span>
+      </footer>
+    </div>
+  </main>
+</div>
+<script>
+(function() {
+  const root = document.documentElement;
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const savedTheme = localStorage.getItem('opspilot-theme');
+  if (savedTheme) root.setAttribute('data-theme', savedTheme);
+  else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    root.setAttribute('data-theme', 'dark');
+
+  const themeBtn = document.getElementById('theme-toggle');
+  const syncTheme = () => {
+    const isDark = root.getAttribute('data-theme') === 'dark';
+    if (themeBtn) {
+      themeBtn.innerHTML = isDark
+        ? '<span aria-hidden="true">☀</span><span class="theme-lbl"> Light</span>'
+        : '<span aria-hidden="true">☾</span><span class="theme-lbl"> Dark</span>';
+      themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    if (themeMeta) themeMeta.setAttribute('content', isDark ? '#0b1220' : '#0f766e');
+  };
+  syncTheme();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('opspilot-theme', next);
+      syncTheme();
+    });
+  }
+
+  // Dynamic topbar height sync
+  const topbar = document.querySelector('.topbar');
+  const syncTopbarH = () => {
+    if (!topbar) return;
+    const h = Math.ceil(topbar.getBoundingClientRect().height);
+    if (h > 0) root.style.setProperty('--topbar-h', h + 'px');
+  };
+  syncTopbarH();
+  window.addEventListener('resize', syncTopbarH, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(syncTopbarH, 120), { passive: true });
+  if ('ResizeObserver' in window && topbar) {
+    new ResizeObserver(syncTopbarH).observe(topbar);
+  }
+
+  // Scroll active volume tab into view on narrow screens
+  const activeVolTab = document.querySelector('.vol-nav a.active');
+  if (activeVolTab && activeVolTab.scrollIntoView) {
+    setTimeout(() => activeVolTab.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' }), 40);
+  }
+
+  // Mobile/Tablet Sidebar Drawer + Backdrop + Escape + Scroll Lock
+  const menuBtn = document.getElementById('menu-toggle');
+  const sidebar = document.getElementById('sidebar');
+  let backdrop = document.getElementById('sidebar-backdrop');
+  if (!backdrop && sidebar) {
+    backdrop = document.createElement('div');
+    backdrop.id = 'sidebar-backdrop';
+    backdrop.className = 'sidebar-backdrop';
+    document.body.appendChild(backdrop);
+  }
+  const closeDrawer = () => {
+    if (!sidebar) return;
+    sidebar.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('open');
+    document.body.classList.remove('drawer-open');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+  };
+  const openDrawer = () => {
+    if (!sidebar) return;
+    sidebar.classList.add('open');
+    if (backdrop) backdrop.classList.add('open');
+    document.body.classList.add('drawer-open');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
+  };
+  if (menuBtn && sidebar) {
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-controls', 'sidebar');
+    menuBtn.addEventListener('click', () => {
+      if (sidebar.classList.contains('open')) closeDrawer(); else openDrawer();
+    });
+    if (backdrop) backdrop.addEventListener('click', closeDrawer);
+    const closeBtn = sidebar.querySelector('.sidebar-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+    sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      if (window.innerWidth <= 980) closeDrawer();
+    }));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && sidebar.classList.contains('open')) closeDrawer();
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 980 && sidebar.classList.contains('open')) closeDrawer();
+    }, { passive: true });
+  }
+
+  // Scroll progress bar
+  const bar = document.getElementById('progress-bar');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    if (bar && h > 0) bar.style.width = Math.min(100, (window.scrollY / h) * 100) + '%';
+  }, { passive: true });
+
+  // Copy buttons
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const code = btn.closest('.code-block')?.querySelector('pre code, pre');
+      if (!code || !navigator.clipboard) return;
+      navigator.clipboard.writeText(code.textContent).then(() => {
+        const old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    });
+  });
+
+  // Auto-enhance SVG diagram boxes with Fit/Pan toggle using native viewBox width
+  document.querySelectorAll('.diagram-box').forEach(box => {
+    const svg = box.querySelector(':scope > svg');
+    if (!svg) return;
+    const vb = (svg.getAttribute('viewBox') || '').trim().split(/\s+/);
+    const nativeW = vb.length === 4 ? Math.max(820, parseInt(vb[2], 10) || 1100) : 1100;
+
+    const scroller = document.createElement('div');
+    scroller.className = 'diagram-scroll';
+    box.insertBefore(scroller, svg);
+    scroller.appendChild(svg);
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'diagram-toolbar';
+    const hint = document.createElement('span');
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'diagram-toggle';
+
+    const syncDiagramLabels = () => {
+      const narrow = window.innerWidth <= 980;
+      if (narrow) {
+        box.classList.remove('zoom-mode');
+        svg.style.minWidth = '';
+        const isFit = box.classList.contains('fit-mode');
+        hint.textContent = isFit ? 'Overview fitted to screen' : '↔ Swipe horizontally to pan full diagram';
+        toggle.textContent = isFit ? 'Scroll Full Size' : 'Fit to Width';
+      } else {
+        box.classList.remove('fit-mode');
+        const isZoom = box.classList.contains('zoom-mode');
+        svg.style.minWidth = isZoom ? (nativeW + 'px') : '';
+        hint.textContent = isZoom ? '↔ Scroll horizontally for full detail' : 'Scaled to fit viewport';
+        toggle.textContent = isZoom ? 'Fit to Width' : 'Zoom Full Detail';
+      }
+    };
+    toggle.addEventListener('click', () => {
+      if (window.innerWidth <= 980) {
+        box.classList.toggle('fit-mode');
+      } else {
+        box.classList.toggle('zoom-mode');
+      }
+      syncDiagramLabels();
+    });
+    window.addEventListener('resize', syncDiagramLabels, { passive: true });
+    syncDiagramLabels();
+
+    toolbar.appendChild(hint);
+    toolbar.appendChild(toggle);
+    box.insertBefore(toolbar, scroller);
+  });
+
+  // Persistent checkboxes
+  const docKey = document.body.dataset.docKey || 'opspilot';
+  const boxes = document.querySelectorAll('input[type="checkbox"][data-save-id]');
+  const updateProgress = () => {
+    const total = boxes.length;
+    if (!total) return;
+    const done = Array.from(boxes).filter(b => b.checked).length;
+    const pct = Math.round((done / total) * 100);
+    const txt = document.getElementById('check-progress-text');
+    const fill = document.getElementById('check-progress-fill');
+    if (txt) txt.textContent = `${done} / ${total} (${pct}%)`;
+    if (fill) fill.style.width = pct + '%';
+  };
+  boxes.forEach(b => {
+    const k = `${docKey}::${b.dataset.saveId}`;
+    if (localStorage.getItem(k) === '1') b.checked = true;
+    b.addEventListener('change', () => {
+      localStorage.setItem(k, b.checked ? '1' : '0');
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // Search & Filter chips
+  const searchInput = document.getElementById('global-search');
+  const clearBtn = document.getElementById('search-clear');
+  const searchable = document.querySelectorAll('[data-searchable]');
+  const noRes = document.getElementById('no-results');
+  window.__applyOpsFilter = () => {
+    const q = (searchInput ? searchInput.value.trim().toLowerCase() : '');
+    if (clearBtn) clearBtn.style.display = q ? 'block' : 'none';
+    const activeChip = document.querySelector('.filter-bar .chip.active');
+    const tag = activeChip ? activeChip.dataset.filter : 'all';
+    let shown = 0;
+    searchable.forEach(el => {
+      const txt = (el.textContent || '').toLowerCase();
+      const tags = (el.dataset.tags || '').toLowerCase().split(/\s+/);
+      const matchQ = !q || txt.includes(q);
+      const matchTag = tag === 'all' || tags.includes(tag);
+      const ok = matchQ && matchTag;
+      el.classList.toggle('search-hidden', !ok);
+      if (ok) shown++;
+    });
+    if (noRes) noRes.style.display = (searchable.length && shown === 0) ? 'block' : 'none';
+  };
+  if (searchInput) {
+    searchInput.addEventListener('input', window.__applyOpsFilter);
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault(); searchInput.focus();
+      }
+    });
+  }
+  if (clearBtn) clearBtn.addEventListener('click', () => { searchInput.value = ''; window.__applyOpsFilter(); searchInput.focus(); });
+
+  document.querySelectorAll('.filter-bar .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      chip.closest('.filter-bar').querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      window.__applyOpsFilter();
+    });
+  });
+
+  const expAll = document.getElementById('expand-all');
+  const colAll = document.getElementById('collapse-all');
+  if (expAll) expAll.addEventListener('click', () => document.querySelectorAll('details').forEach(d => d.open = true));
+  if (colAll) colAll.addEventListener('click', () => document.querySelectorAll('details').forEach(d => d.open = false));
+
+  // Scroll spy
+  const tocLinks = Array.from(document.querySelectorAll('#sidebar a[href^="#"]'));
+  const targets = tocLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if ('IntersectionObserver' in window && targets.length) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          const id = '#' + en.target.id;
+          tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === id));
+        }
+      });
+    }, { rootMargin: '-14% 0px -75% 0px' });
+    targets.forEach(t => io.observe(t));
+  }
+})();
+
+</script>
+</body>
+</html>

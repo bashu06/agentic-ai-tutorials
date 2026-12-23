@@ -1,0 +1,1602 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<meta name="theme-color" content="#0f766e" />
+<title>Vol 4: Architecture &amp; Design Principles — OpsPilot Master Suite</title>
+<style>
+:root {
+  --bg: #f8fafc;
+  --surface: #ffffff;
+  --surface-2: #f1f5f9;
+  --surface-3: #e2e8f0;
+  --text: #0f172a;
+  --text-muted: #334155;
+  --text-subtle: #64748b;
+  --border: #e2e8f0;
+  --border-strong: #cbd5e1;
+  --primary: #0f766e;
+  --primary-soft: #ccfbf1;
+  --primary-text: #115e59;
+  --accent: #3730a3;
+  --accent-soft: #e0e7ff;
+  --accent-text: #312e81;
+  --amber: #b45309;
+  --amber-soft: #fef3c7;
+  --rose: #be123c;
+  --rose-soft: #ffe4e6;
+  --emerald: #047857;
+  --emerald-soft: #d1fae5;
+  --sky: #0369a1;
+  --sky-soft: #e0f2fe;
+  --code-bg: #0b1220;
+  --code-text: #e2e8f0;
+  --code-header: #162033;
+  --shadow: 0 1px 3px rgba(15, 23, 42, .06), 0 1px 2px rgba(15, 23, 42, .04);
+  --shadow-lg: 0 12px 30px -6px rgba(15, 23, 42, .18);
+  --sidebar-w: 288px;
+  --topbar-h: 58px;
+}
+
+[data-theme="dark"] {
+  --bg: #090e1a;
+  --surface: #111827;
+  --surface-2: #182235;
+  --surface-3: #24324b;
+  --text: #f1f5f9;
+  --text-muted: #cbd5e1;
+  --text-subtle: #94a3b8;
+  --border: #1e293b;
+  --border-strong: #334155;
+  --primary: #2dd4bf;
+  --primary-soft: rgba(45, 212, 191, .14);
+  --primary-text: #5eead4;
+  --accent: #818cf8;
+  --accent-soft: rgba(129, 140, 248, .15);
+  --accent-text: #a5b4fc;
+  --amber: #fbbf24;
+  --amber-soft: rgba(251, 191, 36, .14);
+  --rose: #fb7185;
+  --rose-soft: rgba(251, 113, 133, .14);
+  --emerald: #34d399;
+  --emerald-soft: rgba(52, 211, 153, .14);
+  --sky: #38bdf8;
+  --sky-soft: rgba(56, 189, 248, .14);
+  --code-bg: #060a14;
+  --code-text: #e2e8f0;
+  --code-header: #121b2d;
+  --shadow: 0 1px 3px rgba(0, 0, 0, .4);
+  --shadow-lg: 0 12px 32px -6px rgba(0, 0, 0, .6);
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html {
+  scroll-behavior: smooth;
+  scroll-padding-top: calc(var(--topbar-h) + 18px);
+  overflow-x: clip;
+  -webkit-text-size-adjust: 100%;
+}
+body {
+  margin: 0;
+  max-width: 100%;
+  overflow-x: clip;
+  font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Inter, Roboto, "Helvetica Neue", Arial, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+  line-height: 1.62;
+  font-size: clamp(13.8px, 1.05vw, 14.5px);
+  -webkit-font-smoothing: antialiased;
+}
+body.drawer-open { overflow: hidden; }
+a { color: var(--primary); text-decoration: none; }
+a:hover { text-decoration: underline; }
+:focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; border-radius: 4px; }
+
+/* Prevent flex/grid children from forcing horizontal page overflow */
+main.content, .content-inner, .card, .mini-card, .day-block,
+.two-col > *, .card-grid > *, .stat-card, .table-wrap,
+.code-block, .diagram-box, .meta-row, .card-header > *,
+details, .det-body, .qa-card, .counter-box, .redflag-box {
+  min-width: 0;
+}
+
+#progress-bar {
+  position: fixed; top: 0; left: 0; height: 3px; width: 0%;
+  background: linear-gradient(90deg, var(--primary), var(--accent));
+  z-index: 1300; transition: width .08s linear;
+  pointer-events: none;
+}
+
+/* ── Topbar ─────────────────────────────────────────────── */
+.topbar {
+  position: fixed; top: 0; left: 0; right: 0;
+  min-height: 58px;
+  background: color-mix(in srgb, var(--surface) 94%, transparent);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  display: flex; align-items: center; gap: 10px;
+  padding: 6px max(14px, env(safe-area-inset-right)) 6px max(14px, env(safe-area-inset-left));
+  z-index: 1000;
+}
+.brand {
+  display: flex; align-items: center; gap: 8px; font-weight: 800;
+  font-size: 14.5px; color: var(--text); white-space: nowrap;
+  letter-spacing: -.02em; flex-shrink: 0;
+}
+.brand-dot {
+  width: 26px; height: 26px; border-radius: 7px;
+  background: linear-gradient(135deg, var(--primary), var(--accent));
+  color: #fff; display: grid; place-items: center; font-size: 11px; font-weight: 900;
+  flex-shrink: 0;
+}
+.vol-nav {
+  display: flex; gap: 3px; overflow-x: auto; scrollbar-width: none;
+  flex: 1; min-width: 0; padding: 2px 0;
+  -webkit-overflow-scrolling: touch;
+}
+.vol-nav::-webkit-scrollbar { display: none; }
+.vol-nav a {
+  padding: 5px 9px; border-radius: 6px; font-size: 12.1px; font-weight: 600;
+  color: var(--text-muted); white-space: nowrap; flex-shrink: 0;
+  transition: background .15s, color .15s;
+}
+.vol-nav a:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+.vol-nav a.active { background: var(--primary-soft); color: var(--primary-text); }
+
+.topbar-actions { display: flex; align-items: center; gap: 7px; flex-shrink: 0; }
+.search-box { position: relative; display: flex; align-items: center; min-width: 0; }
+.search-box input {
+  width: 195px; max-width: 100%; padding: 6px 26px 6px 28px; border-radius: 7px;
+  border: 1px solid var(--border-strong); background: var(--surface-2);
+  color: var(--text); font-size: 12.5px; outline: none;
+  transition: width .15s, border-color .15s, background .15s;
+}
+.search-box input:focus { border-color: var(--primary); width: 240px; background: var(--surface); }
+.search-icon { position: absolute; left: 9px; font-size: 12px; color: var(--text-subtle); pointer-events: none; }
+.search-clear {
+  position: absolute; right: 5px; border: none; background: transparent;
+  color: var(--text-subtle); cursor: pointer; font-size: 16px; line-height: 1;
+  padding: 2px 4px; display: none;
+}
+.btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  padding: 5.5px 10px; border-radius: 7px; border: 1px solid var(--border-strong);
+  background: var(--surface); color: var(--text); font-size: 12px; font-weight: 600;
+  cursor: pointer; white-space: nowrap; transition: background .15s, border-color .15s;
+  min-height: 32px;
+}
+.btn:hover { background: var(--surface-2); border-color: var(--primary); text-decoration: none; }
+.btn-primary { background: var(--primary); color: #fff; border-color: var(--primary); }
+[data-theme="dark"] .btn-primary { color: #042f2e; }
+.menu-btn { display: none; padding: 5px 9px; font-size: 16px; line-height: 1; flex-shrink: 0; }
+
+/* ── Sidebar & Drawer Backdrop ──────────────────────────── */
+.layout { display: flex; padding-top: var(--topbar-h); min-height: 100vh; max-width: 100%; }
+.sidebar {
+  position: fixed; top: var(--topbar-h); left: 0; bottom: 0; width: var(--sidebar-w);
+  background: var(--surface); border-right: 1px solid var(--border);
+  overflow-y: auto; -webkit-overflow-scrolling: touch;
+  padding: 14px 10px calc(44px + env(safe-area-inset-bottom)); z-index: 900;
+}
+.sidebar-drawer-head {
+  display: none; align-items: center; justify-content: space-between;
+  padding: 4px 6px 12px; margin-bottom: 8px; border-bottom: 1px solid var(--border);
+}
+.sidebar-drawer-head strong { font-size: 13.5px; color: var(--text); }
+.sidebar-close {
+  border: 1px solid var(--border-strong); background: var(--surface-2); color: var(--text);
+  border-radius: 7px; width: 34px; height: 34px; font-size: 18px; line-height: 1;
+  cursor: pointer; display: grid; place-items: center;
+}
+.sidebar-backdrop {
+  position: fixed; inset: 0; background: rgba(2, 6, 23, .55);
+  backdrop-filter: blur(2px); -webkit-backdrop-filter: blur(2px);
+  z-index: 1090; opacity: 0; visibility: hidden;
+  transition: opacity .2s ease, visibility .2s ease;
+}
+.sidebar-backdrop.open { opacity: 1; visibility: visible; }
+.sidebar-section-title {
+  font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em;
+  color: var(--text-subtle); margin: 14px 8px 6px;
+}
+.sidebar a {
+  display: block; padding: 5px 9px; border-radius: 6px; font-size: 12.2px;
+  color: var(--text-muted); border-left: 2px solid transparent; transition: .12s;
+  overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.sidebar a:hover { background: var(--surface-2); color: var(--text); text-decoration: none; }
+.sidebar a.active {
+  background: var(--primary-soft); color: var(--primary-text);
+  border-left-color: var(--primary); font-weight: 600;
+}
+.sidebar a.sub { padding-left: 20px; font-size: 11.7px; color: var(--text-subtle); }
+.sidebar-meta {
+  margin: 0 4px 12px; padding: 10px 12px; background: var(--surface-2);
+  border: 1px solid var(--border); border-radius: 8px; font-size: 12px;
+}
+.sidebar-meta strong { display: block; margin-bottom: 3px; color: var(--text); }
+.progress-pill { display: flex; justify-content: space-between; font-size: 11.5px; margin-top: 5px; color: var(--text-muted); }
+.mini-bar { height: 6px; background: var(--border-strong); border-radius: 99px; overflow: hidden; margin-top: 4px; }
+.mini-bar > div { height: 100%; background: var(--primary); width: 0%; transition: width .2s; }
+
+/* ── Main Content ───────────────────────────────────────── */
+main.content {
+  margin-left: var(--sidebar-w); flex: 1; min-width: 0; width: 100%;
+  padding: clamp(16px, 2.4vw, 28px) clamp(14px, 2.8vw, 34px) calc(72px + env(safe-area-inset-bottom));
+}
+.content-inner { max-width: 1240px; width: 100%; margin: 0 auto; }
+.content-inner.fluid { max-width: none; }
+
+/* ── Hero ───────────────────────────────────────────────── */
+.hero {
+  background: linear-gradient(135deg, var(--surface) 0%, var(--surface-2) 100%);
+  border: 1px solid var(--border); border-radius: 14px;
+  padding: clamp(18px, 3vw, 28px) clamp(16px, 3vw, 30px);
+  margin-bottom: 20px; box-shadow: var(--shadow);
+  position: relative; overflow: hidden;
+}
+.hero::before {
+  content: ""; position: absolute; top: 0; left: 0; right: 0; height: 4px;
+  background: linear-gradient(90deg, var(--primary), var(--accent), var(--sky));
+}
+.hero-kicker {
+  font-size: 10.8px; font-weight: 800; text-transform: uppercase; letter-spacing: .09em;
+  color: var(--primary); margin-bottom: 6px;
+}
+.hero h1 { margin: 0 0 9px; font-size: clamp(20px, 2.7vw, 28px); line-height: 1.22; letter-spacing: -.025em; }
+.hero p { margin: 0 0 14px; color: var(--text-muted); font-size: clamp(13.2px, 1.35vw, 14.5px); max-width: 90ch; }
+.stat-strip {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 140px), 1fr));
+  gap: 9px; margin-top: 12px;
+}
+.stat-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+  padding: 9px 12px;
+}
+.stat-card .k { font-size: 10px; text-transform: uppercase; letter-spacing: .06em; color: var(--text-subtle); font-weight: 700; }
+.stat-card .v { font-size: clamp(13.5px, 1.5vw, 15.5px); font-weight: 800; color: var(--text); margin-top: 2px; overflow-wrap: break-word; }
+
+/* ── Headings & Sections ────────────────────────────────── */
+section.doc-section { margin: clamp(22px, 3vw, 32px) 0; scroll-margin-top: calc(var(--topbar-h) + 16px); }
+.phase-banner {
+  background: linear-gradient(90deg, var(--accent-soft), var(--primary-soft));
+  border-left: 5px solid var(--accent);
+  border-radius: 10px;
+  padding: clamp(13px, 2vw, 16px) clamp(14px, 2.2vw, 20px);
+  margin: clamp(26px, 3.6vw, 38px) 0 15px;
+}
+.phase-banner .p-label { font-size: 10.5px; font-weight: 800; text-transform: uppercase; letter-spacing: .08em; color: var(--accent-text); }
+.phase-banner h2 { margin: 2px 0 4px; font-size: clamp(18px, 2.2vw, 22px); color: var(--text); border: none; padding: 0; }
+.phase-banner p { margin: 0; color: var(--text-muted); font-size: clamp(12.6px, 1.25vw, 13.5px); }
+
+h2 { font-size: clamp(17.5px, 2vw, 20.5px); margin: 24px 0 11px; padding-bottom: 6px; border-bottom: 2px solid var(--border); letter-spacing: -.015em; }
+h3 { font-size: clamp(14.8px, 1.5vw, 16.2px); margin: 16px 0 8px; color: var(--text); }
+h4 { font-size: 13.5px; margin: 12px 0 5px; color: var(--text-muted); overflow-wrap: break-word; }
+
+/* ── Cards & Grids ──────────────────────────────────────── */
+.card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 11px;
+  padding: clamp(13px, 2.1vw, 20px) clamp(13px, 2.2vw, 22px);
+  margin: 14px 0; box-shadow: var(--shadow);
+}
+.card-header {
+  display: flex; align-items: flex-start; justify-content: space-between;
+  gap: 10px 12px; flex-wrap: wrap; border-bottom: 1px solid var(--border);
+  padding-bottom: 10px; margin-bottom: 13px;
+}
+.card-title { margin: 0; font-size: clamp(15.5px, 1.7vw, 17.5px); font-weight: 800; letter-spacing: -.015em; overflow-wrap: break-word; }
+.card-sub { font-size: 12.6px; color: var(--text-muted); margin-top: 3px; overflow-wrap: break-word; }
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 275px), 1fr));
+  gap: clamp(10px, 1.5vw, 13px); margin: 12px 0;
+}
+.two-col {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 310px), 1fr));
+  gap: clamp(10px, 1.5vw, 14px);
+}
+.mini-card {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 9px;
+  padding: clamp(11px, 1.6vw, 14px) clamp(12px, 1.8vw, 15px);
+}
+.mini-card h4 { margin: 0 0 5px; color: var(--text); font-size: 13.5px; max-width: 100%; }
+
+/* ── Callouts & Badges ──────────────────────────────────── */
+.callout {
+  border-radius: 9px; padding: 11px 14px; margin: 12px 0; font-size: 13.1px;
+  border-left: 4px solid var(--primary); background: var(--primary-soft); color: var(--text);
+  overflow-wrap: break-word;
+}
+.callout.warn { border-left-color: var(--amber); background: var(--amber-soft); }
+.callout.crit { border-left-color: var(--rose); background: var(--rose-soft); }
+.callout.info { border-left-color: var(--sky); background: var(--sky-soft); }
+.callout.ok { border-left-color: var(--emerald); background: var(--emerald-soft); }
+
+.badges { display: flex; flex-wrap: wrap; gap: 5px; align-items: center; }
+.badge {
+  display: inline-block; padding: 2px 7.5px; border-radius: 99px;
+  font-size: 10.3px; font-weight: 700; letter-spacing: .03em; white-space: nowrap;
+  max-width: 100%; overflow: hidden; text-overflow: ellipsis;
+  background: var(--surface-2); color: var(--text-muted); border: 1px solid var(--border);
+}
+.badge.week { background: var(--accent-soft); color: var(--accent-text); border-color: transparent; }
+.badge.added { background: var(--emerald-soft); color: var(--emerald); border-color: transparent; }
+.badge.crit { background: var(--rose-soft); color: var(--rose); border-color: transparent; }
+.badge.neon { background: var(--sky-soft); color: var(--sky); border-color: transparent; }
+.badge.warn { background: var(--amber-soft); color: var(--amber); border-color: transparent; }
+.badge.primary { background: var(--primary-soft); color: var(--primary-text); border-color: transparent; }
+
+/* ── Tables ─────────────────────────────────────────────── */
+.table-wrap {
+  overflow-x: auto; -webkit-overflow-scrolling: touch;
+  margin: 12px 0; border: 1px solid var(--border); border-radius: 9px; background: var(--surface);
+  max-width: 100%;
+}
+table { width: 100%; border-collapse: collapse; font-size: 12.8px; }
+th, td { padding: 8px 11px; text-align: left; border-bottom: 1px solid var(--border); vertical-align: top; overflow-wrap: break-word; }
+th {
+  background: var(--surface-2); font-weight: 700; font-size: 11px;
+  text-transform: uppercase; letter-spacing: .04em; color: var(--text-muted); white-space: nowrap;
+}
+tr:last-child td { border-bottom: none; }
+tbody tr:hover td { background: color-mix(in srgb, var(--surface-2) 55%, transparent); }
+
+/* ── Code Blocks & Inline Code ──────────────────────────── */
+:not(pre) > code {
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, "Fira Code", Menlo, monospace;
+  font-size: .86em; background: var(--surface-2); color: var(--accent-text);
+  padding: 1.5px 5px; border-radius: 4px; border: 1px solid var(--border);
+  overflow-wrap: anywhere; word-break: break-word;
+}
+.code-block {
+  margin: 11px 0; border-radius: 9px; overflow: hidden; border: 1px solid #293548;
+  background: var(--code-bg); max-width: 100%;
+}
+.code-head {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  padding: 5.5px 12px; background: var(--code-header); color: #94a3b8;
+  font-size: 11.2px; font-family: monospace;
+}
+.copy-btn {
+  border: 1px solid #475569; background: transparent; color: #e2e8f0;
+  border-radius: 5px; padding: 3px 9px; font-size: 11px; cursor: pointer;
+}
+.copy-btn:hover { background: #334155; }
+pre {
+  margin: 0; padding: clamp(10px, 1.5vw, 13px) clamp(11px, 1.7vw, 14px);
+  overflow-x: auto; -webkit-overflow-scrolling: touch; color: var(--code-text);
+  font-family: "JetBrains Mono", "Cascadia Code", Consolas, "Fira Code", Menlo, monospace;
+  font-size: clamp(11.1px, 1.15vw, 12.2px); line-height: 1.52;
+}
+pre code { background: none; border: none; padding: 0; color: inherit; font-size: inherit; white-space: pre; overflow-wrap: normal; word-break: normal; }
+
+/* ── Day Blocks & Checklists ────────────────────────────── */
+.day-block {
+  border-left: 3.5px solid var(--primary); padding: 10px 13px; margin: 9px 0;
+  background: var(--surface-2); border-radius: 0 8px 8px 0; overflow-wrap: break-word;
+}
+.day-block.break-day { border-left-color: var(--rose); background: color-mix(in srgb, var(--rose-soft) 50%, var(--surface)); }
+.day-block.stretch-day { border-left-color: var(--amber); background: color-mix(in srgb, var(--amber-soft) 45%, var(--surface)); }
+.day-head { font-weight: 800; font-size: 13.3px; color: var(--text); margin-bottom: 4px; display: flex; flex-wrap: wrap; align-items: center; gap: 6px; overflow-wrap: break-word; }
+.day-block ul, .day-block ol { margin: 5px 0 4px 18px; padding: 0; }
+.day-block li { margin: 3px 0; font-size: 13px; overflow-wrap: break-word; }
+.verify-line {
+  margin-top: 6px; padding: 5px 9px; border-radius: 6px; font-size: 12.1px;
+  background: var(--emerald-soft); color: var(--emerald); font-weight: 600;
+  overflow-wrap: break-word;
+}
+.checklist { list-style: none; padding: 0; margin: 7px 0; }
+.checklist li { display: flex; align-items: flex-start; gap: 9px; padding: 4px 2px; font-size: 13px; }
+.checklist input[type="checkbox"] {
+  margin-top: 2px; width: 16px; height: 16px; accent-color: var(--primary);
+  cursor: pointer; flex-shrink: 0;
+}
+.checklist input:checked + label { text-decoration: line-through; color: var(--text-subtle); }
+.checklist label { cursor: pointer; flex: 1; overflow-wrap: break-word; }
+
+/* ── Accordions ─────────────────────────────────────────── */
+details {
+  border: 1px solid var(--border); border-radius: 8px; background: var(--surface);
+  margin: 8px 0; overflow: hidden;
+}
+details summary {
+  padding: 10px 13px; cursor: pointer; font-weight: 700; font-size: 13.1px;
+  background: var(--surface-2); user-select: none; list-style: none;
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  overflow-wrap: break-word;
+}
+details summary::-webkit-details-marker { display: none; }
+details summary::after { content: "+"; font-size: 16px; color: var(--primary); font-weight: 800; flex-shrink: 0; }
+details[open] summary::after { content: "−"; }
+details .det-body { padding: 12px 14px; border-top: 1px solid var(--border); font-size: 13.2px; overflow-wrap: break-word; }
+
+/* ── Responsive Diagrams w/ Fit/Pan Toggle ──────────────── */
+.diagram-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: 10px;
+  padding: 10px 12px 12px; margin: 14px 0; box-shadow: var(--shadow);
+  max-width: 100%; overflow: hidden;
+}
+.diagram-toolbar {
+  display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  margin-bottom: 8px; padding-bottom: 7px; border-bottom: 1px dashed var(--border);
+  font-size: 11.4px; color: var(--text-subtle);
+}
+.diagram-scroll {
+  overflow-x: auto; -webkit-overflow-scrolling: touch; width: 100%;
+  padding-bottom: 4px;
+}
+.diagram-box svg {
+  display: block; width: 100%; max-width: 100%; height: auto; margin: 0 auto;
+}
+.diagram-box.zoom-mode svg {
+  width: auto; max-width: none;
+}
+.diagram-toggle {
+  padding: 3.5px 9px; font-size: 11px; border-radius: 6px;
+  border: 1px solid var(--border-strong); background: var(--surface-2);
+  color: var(--text); font-weight: 600; cursor: pointer; white-space: nowrap;
+}
+.diagram-toggle:hover { border-color: var(--primary); }
+.diagram-caption { text-align: center; font-size: 11.8px; color: var(--text-subtle); margin-top: 7px; font-style: italic; }
+
+/* ── Filter Bar ─────────────────────────────────────────── */
+.filter-bar {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+  padding: 8px 11px; background: var(--surface); border: 1px solid var(--border);
+  border-radius: 9px; margin: 12px 0 16px;
+  box-shadow: var(--shadow); max-width: 100%;
+}
+.filter-chips {
+  display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex: 1; min-width: 0;
+}
+.filter-actions { display: flex; gap: 6px; align-items: center; flex-shrink: 0; }
+.chip {
+  padding: 4.5px 10px; border-radius: 99px; font-size: 11.8px; font-weight: 600;
+  border: 1px solid var(--border-strong); background: var(--surface-2);
+  color: var(--text-muted); cursor: pointer; transition: .12s; white-space: nowrap; flex-shrink: 0;
+}
+.chip:hover { border-color: var(--primary); color: var(--text); }
+.chip.active { background: var(--primary); color: #fff; border-color: var(--primary); }
+[data-theme="dark"] .chip.active { color: #042f2e; }
+
+/* Sticky filter bar ONLY on roomy desktop/tall-laptop viewports */
+@media (min-width: 981px) and (min-height: 760px) {
+  .filter-bar { position: sticky; top: calc(var(--topbar-h) + 6px); z-index: 500; }
+}
+
+.search-hidden { display: none !important; }
+.no-results {
+  display: none; padding: 26px 18px; text-align: center; color: var(--text-subtle);
+  background: var(--surface); border: 1px dashed var(--border-strong); border-radius: 10px;
+}
+
+.qa-card { border-left: 4px solid var(--accent); padding-left: 15px; }
+.counter-box {
+  margin-top: 10px; padding: 10px 13px; border-radius: 8px;
+  background: var(--amber-soft); border-left: 3.5px solid var(--amber); overflow-wrap: break-word;
+}
+.redflag-box {
+  margin-top: 8px; padding: 8px 12px; border-radius: 8px;
+  background: var(--rose-soft); border-left: 3.5px solid var(--rose);
+  font-size: 12.7px; overflow-wrap: break-word;
+}
+.meta-row {
+  display: flex; flex-wrap: wrap; gap: 6px 14px; font-size: 12.2px; color: var(--text-muted);
+  margin: 8px 0 10px; padding: 8px 11px; background: var(--surface-2); border-radius: 7px;
+  overflow-wrap: break-word;
+}
+
+footer.doc-footer {
+  margin-top: 42px; padding-top: 16px; border-top: 1px solid var(--border);
+  color: var(--text-subtle); font-size: 11.8px; display: flex; justify-content: space-between;
+  flex-wrap: wrap; gap: 8px 16px; overflow-wrap: break-word;
+}
+
+/* ── Laptop Scaling (1181px – 1366px) ───────────────────── */
+@media (max-width: 1366px) {
+  :root { --sidebar-w: 262px; }
+  .search-box input { width: 170px; }
+  .search-box input:focus { width: 215px; }
+}
+
+/* ── Compact Laptop & Tablet Landscape (981px – 1180px) ── */
+@media (max-width: 1180px) and (min-width: 981px) {
+  :root { --sidebar-w: 238px; }
+  .topbar { gap: 7px; padding: 6px 10px; }
+  .brand { font-size: 13.5px; gap: 6px; }
+  .brand-dot { width: 24px; height: 24px; font-size: 10px; }
+  .vol-nav a { font-size: 11.2px; padding: 4.5px 7px; }
+  .search-box input { width: 136px; font-size: 12px; padding: 5px 22px 5px 26px; }
+  .search-box input:focus { width: 172px; }
+  .btn { padding: 5px 8px; font-size: 11.4px; }
+  main.content { padding: 20px 18px 70px; }
+}
+
+/* ── Tablet Portrait & Mobile (<= 980px) ────────────────── */
+@media (max-width: 980px) {
+  :root { --topbar-h: 98px; }
+  .topbar {
+    flex-wrap: wrap; align-items: center; gap: 6px 8px;
+    padding: 7px max(12px, env(safe-area-inset-right)) 0 max(12px, env(safe-area-inset-left));
+  }
+  .menu-btn { display: inline-flex; min-width: 38px; min-height: 38px; order: 1; }
+  .brand { order: 2; }
+  .topbar-actions { order: 3; flex: 1; justify-content: flex-end; min-width: 0; }
+  .search-box { flex: 1; max-width: 320px; }
+  /* 16px prevents iOS Safari auto-zoom when tapping the search field */
+  .search-box input { width: 100%; min-height: 36px; font-size: 16px; padding: 5px 26px 5px 28px; }
+  .search-box input:focus { width: 100%; }
+  #theme-toggle { min-height: 36px; }
+  .vol-nav {
+    order: 4; flex: 0 0 100%;
+    border-top: 1px solid var(--border);
+    padding: 6px 0 7px;
+    gap: 5px;
+    margin: 0 -2px;
+  }
+  .vol-nav a { padding: 6px 11px; font-size: 12.2px; background: var(--surface-2); }
+  .vol-nav a.active { background: var(--primary-soft); color: var(--primary-text); }
+
+  /* Full-height slide-out drawer */
+  .sidebar {
+    top: 0; bottom: 0; height: 100dvh; width: min(86vw, 310px);
+    transform: translateX(-105%); transition: transform .22s cubic-bezier(.4,0,.2,1);
+    box-shadow: var(--shadow-lg); z-index: 1150;
+    padding: 12px 12px calc(36px + env(safe-area-inset-bottom));
+  }
+  .sidebar.open { transform: translateX(0); }
+  .sidebar-drawer-head { display: flex; }
+
+  main.content { margin-left: 0; }
+
+  /* Horizontal single-row chip scrolling on tablet/mobile */
+  .filter-bar { flex-wrap: nowrap; flex-direction: column; align-items: stretch; gap: 7px; }
+  .filter-chips { flex-wrap: nowrap; overflow-x: auto; -webkit-overflow-scrolling: touch; padding-bottom: 2px; scrollbar-width: none; }
+  .filter-chips::-webkit-scrollbar { display: none; }
+  .filter-actions { justify-content: flex-end; }
+  .filter-actions .btn { min-height: 34px; }
+  .chip { min-height: 32px; display: inline-flex; align-items: center; }
+
+  th { white-space: normal; }
+
+  /* Crisp scrollable SVG by default on tablet/mobile; user can toggle Fit to Width */
+  .diagram-box:not(.fit-mode) svg { width: auto; max-width: none; min-width: 820px; }
+  .diagram-box.fit-mode svg { width: 100%; max-width: 100%; min-width: 0; }
+}
+
+/* ── Small Tablets & Large Phones (<= 700px) ────────────── */
+@media (max-width: 700px) {
+  .meta-row { flex-direction: column; gap: 4px; }
+  .card-header { flex-direction: column; align-items: stretch; }
+  .card-header > .btn { align-self: flex-start; min-height: 36px; }
+  th, td { padding: 7px 9px; font-size: 12.2px; }
+  .checklist input[type="checkbox"] { width: 18px; height: 18px; }
+  .diagram-box:not(.fit-mode) svg { min-width: 760px; }
+}
+
+/* ── Phones (<= 520px) ──────────────────────────────────── */
+@media (max-width: 520px) {
+  .brand-text { display: none; }
+  .theme-lbl { display: none; }
+  #theme-toggle { padding: 5px 9px; min-width: 38px; }
+  .search-box { max-width: none; }
+  .topbar { gap: 5px 6px; padding-left: 10px; padding-right: 10px; }
+  main.content { padding: 14px 10px calc(64px + env(safe-area-inset-bottom)); }
+  .hero { border-radius: 11px; padding: 16px 14px; }
+  .card { border-radius: 10px; padding: 13px 12px; }
+  .stat-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; }
+  .day-block { padding: 9px 11px; }
+  .day-block ul, .day-block ol { margin-left: 15px; }
+  .diagram-toolbar { flex-wrap: wrap; }
+  .diagram-box:not(.fit-mode) svg { min-width: 680px; }
+}
+
+/* ── Tiny Phones (<= 340px) ─────────────────────────────── */
+@media (max-width: 340px) {
+  .stat-strip { grid-template-columns: 1fr; }
+}
+
+@media print {
+  .topbar, .sidebar, .sidebar-backdrop, .filter-bar, .copy-btn, #progress-bar, .diagram-toolbar { display: none !important; }
+  .layout { padding-top: 0 !important; }
+  main.content { margin-left: 0 !important; padding: 0 !important; }
+  body { background: #fff !important; color: #000 !important; font-size: 10pt; overflow: visible !important; }
+  .card, details { break-inside: avoid; box-shadow: none !important; }
+  .diagram-box svg { width: 100% !important; min-width: 0 !important; max-width: 100% !important; }
+}
+
+</style>
+</head>
+<body data-doc-key="opspilot-vol4">
+<div id="progress-bar"></div>
+<header class="topbar">
+  <button type="button" class="btn menu-btn" id="menu-toggle" aria-label="Toggle navigation menu">☰</button>
+  <div class="brand"><span class="brand-dot">OP</span><span class="brand-text">OpsPilot</span></div>
+  <nav class="vol-nav" aria-label="Volumes"><a href="opspilot-vol1-execution-plan.html" class="">Vol 1 · Execution Plan</a><a href="opspilot-vol2-folder-tree.html" class="">Vol 2 · Folder Tree</a><a href="opspilot-vol3-file-guide.html" class="">Vol 3 · File Guide</a><a href="opspilot-vol4-architecture.html" class="active">Vol 4 · Architecture</a><a href="opspilot-vol5-interview-guide.html" class="">Vol 5 · Interview Guide</a></nav>
+  <div class="topbar-actions">
+    <div class="search-box">
+      <span class="search-icon">⌕</span>
+      <input type="text" id="global-search" placeholder="Search... (/)" aria-label="Search document" />
+      <button type="button" class="search-clear" id="search-clear" title="Clear">×</button>
+    </div>
+    <button type="button" class="btn" id="theme-toggle" aria-label="Toggle color theme"><span aria-hidden="true">☾</span><span class="theme-lbl"> Dark</span></button>
+  </div>
+</header>
+<div class="sidebar-backdrop" id="sidebar-backdrop"></div>
+<div class="layout">
+  <aside class="sidebar" id="sidebar" aria-label="Section navigation">
+    <div class="sidebar-drawer-head"><strong>Architecture Guide</strong><button type="button" class="sidebar-close" aria-label="Close menu">×</button></div>
+    
+    <div class="sidebar-section-title">Architecture Guide</div>
+    
+<a href="#top">Architecture Overview</a>
+<a href="#topology">1. System Topology (SVG)</a>
+<a href="#dag">2. Dependency DAG (SVG)</a>
+<a href="#lifecycle">3. 10-Step Request Lifecycle</a>
+<a href="#durability-state">4. HITL &amp; Idempotency State</a>
+<a href="#database">5. Dual-Schema PG17 + DDL</a>
+<a href="#multi-tenancy">6. Multi-Tenancy &amp; Workers</a>
+<a href="#why-not-agent">7. Why NOT an Agent Here</a>
+<a href="#principles">8. 12 Design Principles</a>
+<a href="#stride">9. STRIDE Threat Model</a>
+<a href="#domain-swap">10. APFA Domain-Swap Map</a>
+<a href="#slos">11. SLOs &amp; Unit Economics</a>
+<a href="#rag-pipeline">12. Hybrid RAG Pipeline</a>
+<a href="#ci-pipeline">13. CI/CD Eval Gate</a>
+<a href="#neon-ops">14. Neon Operations Guide</a>
+<div class="sidebar-section-title">Other Volumes</div>
+<a href="opspilot-vol1-execution-plan.html">Vol 1 · Execution Plan</a>
+<a href="opspilot-vol2-folder-tree.html">Vol 2 · Folder Tree</a>
+<a href="opspilot-vol3-file-guide.html">Vol 3 · File Guide</a>
+<a href="opspilot-vol5-interview-guide.html">Vol 5 · Interview Guide</a>
+
+  </aside>
+  <main class="content">
+    <div class="content-inner">
+      
+<section class="hero" id="top">
+  <div class="hero-kicker">Volume 4 of 5 · Deep Architecture, Diagrams &amp; Principles · Fluid HTML Edition</div>
+  <h1>OpsPilot — System Architecture &amp; Design Principles</h1>
+  <p>Complete reference blueprint covering system topology, Clean Architecture DAG, bounded ReAct loop, dual-schema PostgreSQL 17 + <code>pgvector</code> data ownership (<code>platform.*</code> vs <code>ops.*</code>), durable HITL + atomic idempotency state machine, STRIDE threat model, unit economics, and 12 governing design principles.</p>
+  <div class="stat-strip">
+    <div class="stat-card"><div class="k">Architecture Style</div><div class="v">Modular Monolith + MCP</div></div>
+    <div class="stat-card"><div class="k">Data Schemas</div><div class="v">platform.* (12) + ops.* (6)</div></div>
+    <div class="stat-card"><div class="k">Security Layers</div><div class="v">6 Independent Gates</div></div>
+    <div class="stat-card"><div class="k">Principles</div><div class="v">12 Hard Rules</div></div>
+    <div class="stat-card"><div class="k">Primary / Secondary</div><div class="v">Gemini + Nemotron</div></div>
+    <div class="stat-card"><div class="k">Frontend</div><div class="v">Angular v22.3.4</div></div>
+  </div>
+</section>
+
+<section class="doc-section" id="topology" data-searchable="1">
+  <h2>1. High-Level System Architecture &amp; Trust Boundaries</h2>
+  <p>OpsPilot is organized as a <strong>Clean Architecture modular monolith</strong> (<code>OpsPilot.Api</code> hosting 7 cohesive class libraries) paired with an <strong>independent ASP.NET Core MCP server</strong> (<code>OpsPilot.Mcp.Server</code>) and an <strong>Angular v22.3.4</strong> standalone client. Separating <code>Mcp.Server</code> as its own process enforces a genuine HTTP/OAuth 2.1 boundary so external MCP clients (VS Code, Claude Desktop, automation CLIs) share the exact same tools as your agent—without gaining access to <code>platform.*</code> checkpoints, secrets, or write permissions.</p>
+  <div class="diagram-box">
+<svg viewBox="0 0 1240 540" width="1240" height="540" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OpsPilot High-Level System Architecture">
+  <defs>
+    <marker id="arr" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#64748b"/>
+    </marker>
+    <marker id="arr-t" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <marker id="arr-r" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#be123c"/>
+    </marker>
+    <style>
+      .z { fill: var(--surface-2); stroke: var(--border-strong); stroke-width: 1.5; stroke-dasharray: 6,4; rx: 12; }
+      .b { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.6; rx: 8; }
+      .bt { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 1.7; rx: 8; }
+      .ba { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.7; rx: 8; }
+      .bs { fill: var(--sky-soft); stroke: var(--sky); stroke-width: 1.7; rx: 8; }
+      .br { fill: var(--rose-soft); stroke: var(--rose); stroke-width: 1.7; rx: 8; }
+      .be { fill: var(--emerald-soft); stroke: var(--emerald); stroke-width: 1.7; rx: 8; }
+      .bw { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 1.7; rx: 8; }
+      .t { font-family: -apple-system, Segoe UI, sans-serif; font-size: 12.2px; font-weight: 800; fill: var(--text); }
+      .ts { font-family: Consolas, monospace; font-size: 10px; fill: var(--text-muted); }
+      .zl { font-family: -apple-system, Segoe UI, sans-serif; font-size: 10.5px; font-weight: 800; letter-spacing: .07em; fill: var(--text-subtle); }
+      .l { stroke: #64748b; stroke-width: 1.7; fill: none; marker-end: url(#arr); }
+      .lt { stroke: #0f766e; stroke-width: 1.9; fill: none; marker-end: url(#arr-t); }
+      .lr { stroke: #be123c; stroke-width: 1.7; stroke-dasharray: 5,3; fill: none; marker-end: url(#arr-r); }
+    </style>
+  </defs>
+  <!-- Zones -->
+  <rect x="14" y="16" width="180" height="320" class="z"/><text x="28" y="36" class="zl">CLIENT EDGE</text>
+  <rect x="218" y="16" width="540" height="365" class="z"/><text x="234" y="36" class="zl">OPSPILOT.API HOST (.NET 10 LTS · NON-ROOT CONTAINER)</text>
+  <rect x="782" y="16" width="215" height="235" class="z"/><text x="796" y="36" class="zl">EXTERNAL LLM APIS</text>
+  <rect x="782" y="268" width="215" height="113" class="z"/><text x="796" y="288" class="zl">MCP HOST (SEPARATE)</text>
+  <rect x="1020" y="16" width="206" height="365" class="z"/><text x="1034" y="36" class="zl">NEON PG17 + PGVECTOR</text>
+  <rect x="218" y="402" width="1008" height="118" class="z"/><text x="234" y="422" class="zl">OBSERVABILITY, CI/CD &amp; SECURITY AUDIT PLANE</text>
+
+  <!-- Client -->
+  <rect x="30" y="65" width="148" height="90" class="bt"/>
+  <text x="104" y="92" text-anchor="middle" class="t">Angular v22.3.4</text>
+  <text x="104" y="109" text-anchor="middle" class="ts">Chat · SSE Steps</text>
+  <text x="104" y="124" text-anchor="middle" class="ts">HITL · Trace View</text>
+  <text x="104" y="139" text-anchor="middle" class="ts">Nginx SPA fallback</text>
+
+  <rect x="30" y="195" width="148" height="65" class="b"/>
+  <text x="104" y="220" text-anchor="middle" class="t">External MCP Clients</text>
+  <text x="104" y="238" text-anchor="middle" class="ts">VS Code / Claude / CLI</text>
+
+  <rect x="30" y="276" width="148" height="44" class="b"/>
+  <text x="104" y="302" text-anchor="middle" class="ts">JWT Auth + TenantId</text>
+
+  <!-- Api edge -->
+  <rect x="236" y="54" width="152" height="112" class="bw"/>
+  <text x="312" y="76" text-anchor="middle" class="t">Edge Pipeline</text>
+  <text x="246" y="95" class="ts">GlobalExceptionHandler</text>
+  <text x="246" y="110" class="ts">RateLimiter (429)</text>
+  <text x="246" y="125" class="ts">Daily USD Spend Cap</text>
+  <text x="246" y="140" class="ts">TenantResolutionMW</text>
+  <text x="246" y="155" class="ts">CancellationBridge</text>
+
+  <!-- Agent -->
+  <rect x="412" y="54" width="175" height="150" class="ba"/>
+  <text x="499" y="76" text-anchor="middle" class="t">OpsPilot.Agent</text>
+  <text x="422" y="95" class="ts">MAF 1.29 GA Orchestrator</text>
+  <text x="422" y="112" class="ts">Researcher (RO, Gemini)</text>
+  <text x="422" y="127" class="ts">Verifier (Nemotron)</text>
+  <text x="422" y="142" class="ts">Executor (Write+HITL)</text>
+  <text x="422" y="159" class="ts">PromptLoader (SHA-256)</text>
+  <text x="422" y="176" class="ts">Stall · Budget · Compact</text>
+  <text x="422" y="191" class="ts">McpClient + tools/list</text>
+
+  <!-- Security / AI -->
+  <rect x="610" y="54" width="132" height="72" class="br"/>
+  <text x="676" y="76" text-anchor="middle" class="t">AI + Redact</text>
+  <text x="618" y="95" class="ts">PreLlmRedactor</text>
+  <text x="618" y="110" class="ts">Router · Cache</text>
+
+  <rect x="610" y="140" width="132" height="64" class="br"/>
+  <text x="676" y="162" text-anchor="middle" class="t">Security MW</text>
+  <text x="618" y="180" class="ts">ToolAllowList</text>
+  <text x="618" y="195" class="ts">ExfilGuard</text>
+
+  <!-- RAG -->
+  <rect x="236" y="190" width="152" height="82" class="bs"/>
+  <text x="312" y="212" text-anchor="middle" class="t">OpsPilot.RAG</text>
+  <text x="246" y="230" class="ts">HybridSearch (RRF)</text>
+  <text x="246" y="245" class="ts">CitationValidator</text>
+  <text x="246" y="260" class="ts">UntrustedWrapper</text>
+
+  <!-- Durability -->
+  <rect x="412" y="224" width="330" height="78" class="be"/>
+  <text x="577" y="245" text-anchor="middle" class="t">OpsPilot.Durability (EF Core 10 + Npgsql)</text>
+  <text x="424" y="264" class="ts">CheckpointMW · PgSessionStore · ApprovalService</text>
+  <text x="424" y="280" class="ts">IdempotencyMW (Atomic PK Claim) · DLQ · PgDocStore</text>
+  <text x="424" y="294" class="ts">Dynamic ITenantScoped QueryFilter + SaveChanges guard</text>
+
+  <!-- Background Workers -->
+  <rect x="236" y="312" width="506" height="52" class="b"/>
+  <text x="489" y="334" text-anchor="middle" class="t">In-Process Workers (BackgroundService + Fresh DI Scope)</text>
+  <text x="489" y="351" text-anchor="middle" class="ts">RunBackgroundWorker (Channel&lt;QueuedRun&gt; + BeginScope)  •  ApprovalExpiryWorker (30s, IgnoreQueryFilters)</text>
+
+  <!-- External LLMs -->
+  <rect x="798" y="54" width="183" height="60" class="bt"/>
+  <text x="889" y="77" text-anchor="middle" class="t">Google Gemini API</text>
+  <text x="889" y="95" text-anchor="middle" class="ts">gemini-4-neon / 3.8-flash</text>
+  <text x="889" y="108" text-anchor="middle" class="ts">gemini-embedding-2</text>
+
+  <rect x="798" y="124" width="183" height="56" class="bw"/>
+  <text x="889" y="147" text-anchor="middle" class="t">NVIDIA Nemotron NIM</text>
+  <text x="889" y="165" text-anchor="middle" class="ts">lightning-30b / super-120b</text>
+
+  <rect x="798" y="190" width="183" height="44" class="b"/>
+  <text x="889" y="217" text-anchor="middle" class="ts">Ollama Local (Dev Only)</text>
+
+  <!-- MCP Server -->
+  <rect x="798" y="300" width="183" height="68" class="bs"/>
+  <text x="889" y="321" text-anchor="middle" class="t">OpsPilot.Mcp.Server</text>
+  <text x="889" y="338" text-anchor="middle" class="ts">/mcp Streamable HTTP</text>
+  <text x="889" y="353" text-anchor="middle" class="ts">OAuth 2.1 · RO · mcp_tasks</text>
+
+  <!-- Databases -->
+  <rect x="1036" y="54" width="174" height="175" class="be"/>
+  <text x="1123" y="76" text-anchor="middle" class="t">platform.* (EF Core)</text>
+  <text x="1046" y="96" class="ts">agent_runs · sessions</text>
+  <text x="1046" y="112" class="ts">session_outcomes</text>
+  <text x="1046" y="128" class="ts">agent_checkpoints</text>
+  <text x="1046" y="144" class="ts">pending_approvals (xmin)</text>
+  <text x="1046" y="160" class="ts">idempotency_logs (PK)</text>
+  <text x="1046" y="176" class="ts">dead_letter_runs</text>
+  <text x="1046" y="192" class="ts">documents · chunks (HNSW)</text>
+  <text x="1046" y="208" class="ts">cache · feedback · sec_evt</text>
+
+  <rect x="1036" y="248" width="174" height="118" class="bs"/>
+  <text x="1123" y="270" text-anchor="middle" class="t">ops.* (Raw SQL Only)</text>
+  <text x="1046" y="290" class="ts">vendors · purchase_orders</text>
+  <text x="1046" y="306" class="ts">invoices · vendor_policies</text>
+  <text x="1046" y="322" class="ts">support_tickets (LIMIT 50)</text>
+  <text x="1046" y="338" class="ts">mcp_tasks (independent)</text>
+  <text x="1046" y="354" class="ts" style="fill:var(--rose);font-weight:700">RO Role: NO platform.*!</text>
+
+  <!-- Bottom Observability -->
+  <rect x="236" y="436" width="235" height="66" class="ba"/>
+  <text x="353" y="458" text-anchor="middle" class="t">OTel Collector + RedactionProc</text>
+  <text x="353" y="476" text-anchor="middle" class="ts">gen_ai.provider.name · agent.*</text>
+  <text x="353" y="492" text-anchor="middle" class="ts">Aspire Dashboard / Langfuse</text>
+
+  <rect x="495" y="436" width="245" height="66" class="bt"/>
+  <text x="617" y="458" text-anchor="middle" class="t">GitHub Actions (eval.yml)</text>
+  <text x="617" y="476" text-anchor="middle" class="ts">PR Smoke (&gt;=85%) · Sec (10/10)</text>
+  <text x="617" y="492" text-anchor="middle" class="ts">pgvector:pg17 service container</text>
+
+  <rect x="765" y="436" width="230" height="66" class="be"/>
+  <text x="880" y="458" text-anchor="middle" class="t">OpsPilot.IntegrationTests</text>
+  <text x="880" y="476" text-anchor="middle" class="ts">Testcontainers pgvector:pg17</text>
+  <text x="880" y="492" text-anchor="middle" class="ts">xmin · HNSW · tenant isolation</text>
+
+  <rect x="1020" y="436" width="190" height="66" class="br"/>
+  <text x="1115" y="458" text-anchor="middle" class="t">ReadOnlyPgTool Sandbox</text>
+  <text x="1115" y="476" text-anchor="middle" class="ts">AST check + RO role + 3s</text>
+  <text x="1115" y="492" text-anchor="middle" class="ts">Logs to security_events</text>
+
+  <!-- Connections -->
+  <path d="M178 106 L236 106" class="lt"/>
+  <path d="M388 106 L412 106" class="lt"/>
+  <path d="M587 88 L610 88" class="lt"/>
+  <path d="M742 88 L798 88" class="lt"/>
+  <path d="M742 98 L798 150" class="l"/>
+  <path d="M587 170 L610 170" class="lr"/>
+  <path d="M412 185 L388 215" class="l"/>
+  <path d="M499 204 L499 224" class="lt"/>
+  <path d="M587 195 L798 320" class="lt"/>
+  <path d="M178 228 L798 340" class="l" style="stroke-dasharray:4,3"/>
+  <path d="M742 262 L1036 140" class="lt"/>
+  <path d="M981 334 L1036 310" class="lt"/>
+  <path d="M388 240 L1036 196" class="l"/>
+  <path d="M353 364 L353 436" class="l"/>
+  <path d="M1115 436 L1115 366" class="lr"/>
+  <path d="M1046 115 L742 332" class="l" style="stroke-dasharray:3,3;opacity:.55"/>
+</svg>
+<div class="diagram-caption">Full OpsPilot runtime topology showing trust zones, Neon PostgreSQL 17 schema split, dual LLMs (Google Gemini + NVIDIA Nemotron), independent MCP host, background workers, and observability plane. Scroll horizontally on narrow viewports.</div></div>
+</section>
+
+<section class="doc-section" id="dag" data-searchable="1">
+  <h2>2. Clean Architecture Project Dependency DAG (Zero Cycles)</h2>
+  <p>Every project reference points strictly <em>inward</em> toward pure abstractions. Notice how <code>OpsPilot.Core/Contracts/</code> houses 9 pure interfaces (<code>ITenantScoped</code>, <code>ITenantProvider</code>, <code>ISecurityEventLogger</code>, <code>IPromptLoader</code>, <code>IDocumentStore</code>, <code>ISessionStore</code>, <code>IAgentCheckpointStore</code>, <code>IRunDeadLetterQueue</code>, <code>IAsyncRunExecutor</code>) so <code>RAG</code>, <code>Security</code>, and <code>Durability</code> stay completely decoupled while <code>Agent</code> orchestrates them and <code>Api</code> acts as the thin composition root.</p>
+  <div class="diagram-box">
+<svg viewBox="0 0 1120 360" width="1120" height="360" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Clean Architecture Project Dependency DAG">
+  <defs>
+    <marker id="da" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .n { fill: var(--surface); stroke: var(--primary); stroke-width: 1.8; rx: 8; }
+      .nc { fill: var(--primary); stroke: none; rx: 9; }
+      .nm { fill: var(--sky-soft); stroke: var(--sky); stroke-width: 1.8; rx: 8; }
+      .nt { font-family: -apple-system, Segoe UI, sans-serif; font-size: 12.2px; font-weight: 800; fill: var(--text); }
+      .ntw { font-family: -apple-system, Segoe UI, sans-serif; font-size: 13px; font-weight: 800; fill: #fff; }
+      .ns { font-family: Consolas, monospace; font-size: 9.8px; fill: var(--text-muted); }
+      .el { stroke: #0f766e; stroke-width: 1.6; fill: none; marker-end: url(#da); }
+      .lvl { font-family: -apple-system, Segoe UI, sans-serif; font-size: 10px; font-weight: 800; fill: var(--text-subtle); letter-spacing: .07em; }
+    </style>
+  </defs>
+  <!-- Layer Labels -->
+  <text x="20" y="55" class="lvl">L0 · KERNEL</text>
+  <text x="20" y="135" class="lvl">L1 · BASE</text>
+  <text x="20" y="215" class="lvl">L2 · INFRA/CAP</text>
+  <text x="20" y="295" class="lvl">L3 · ORCH/HOST</text>
+
+  <!-- Nodes -->
+  <rect x="380" y="25" width="320" height="50" class="nc"/>
+  <text x="540" y="47" text-anchor="middle" class="ntw">OpsPilot.Core</text>
+  <text x="540" y="64" text-anchor="middle" style="font:9.8px Consolas,monospace;fill:#ccfbf1">0 OpsPilot refs · Contracts(9) · Loop · Safety · Ctx</text>
+
+  <rect x="440" y="105" width="200" height="48" class="n"/>
+  <text x="540" y="126" text-anchor="middle" class="nt">OpsPilot.Observability</text>
+  <text x="540" y="142" text-anchor="middle" class="ns">OTel · Metrics · Redaction</text>
+
+  <rect x="170" y="185" width="180" height="48" class="n"/>
+  <text x="260" y="206" text-anchor="middle" class="nt">OpsPilot.AI</text>
+  <text x="260" y="222" text-anchor="middle" class="ns">Gemini·Nemotron·Prompt</text>
+
+  <rect x="390" y="185" width="180" height="48" class="n"/>
+  <text x="480" y="206" text-anchor="middle" class="nt">OpsPilot.Security</text>
+  <text x="480" y="222" text-anchor="middle" class="ns">RBAC·Inject·RO Npgsql</text>
+
+  <rect x="610" y="185" width="190" height="48" class="n"/>
+  <text x="705" y="206" text-anchor="middle" class="nt">OpsPilot.Durability</text>
+  <text x="705" y="222" text-anchor="middle" class="ns">EF10·12 Ent·HITL·Idemp</text>
+
+  <rect x="170" y="268" width="180" height="48" class="n"/>
+  <text x="260" y="289" text-anchor="middle" class="nt">OpsPilot.RAG</text>
+  <text x="260" y="305" text-anchor="middle" class="ns">pgvector·tsvector·Verify</text>
+
+  <rect x="425" y="268" width="200" height="48" class="n"/>
+  <text x="525" y="289" text-anchor="middle" class="nt">OpsPilot.Agent</text>
+  <text x="525" y="305" text-anchor="middle" class="ns">MAF 1.29·MCP Cli·3-Role</text>
+
+  <rect x="685" y="268" width="175" height="48" class="n"/>
+  <text x="772" y="289" text-anchor="middle" class="nt">OpsPilot.Api</text>
+  <text x="772" y="305" text-anchor="middle" class="ns">Composition Root · SSE</text>
+
+  <rect x="895" y="185" width="205" height="131" class="nm"/>
+  <text x="997" y="216" text-anchor="middle" class="nt">OpsPilot.Mcp.Server</text>
+  <text x="997" y="236" text-anchor="middle" class="ns">INDEPENDENT HOST</text>
+  <text x="997" y="256" text-anchor="middle" class="ns">Refs: Core, Security,</text>
+  <text x="997" y="272" text-anchor="middle" class="ns">Observability ONLY</text>
+  <text x="997" y="294" text-anchor="middle" class="ns" style="fill:var(--rose);font-weight:700">NO Durability / Agent</text>
+
+  <!-- Edges (arrows point to dependency) -->
+  <path d="M540 105 L540 75" class="el"/>
+  <path d="M260 185 L440 132" class="el"/>
+  <path d="M260 185 L410 75" class="el"/>
+  <path d="M480 185 L515 153" class="el"/>
+  <path d="M705 185 L595 153" class="el"/>
+  <path d="M705 185 L645 75" class="el"/>
+  <path d="M260 268 L260 233" class="el"/>
+  <path d="M350 282 L410 233" class="el"/>
+  <path d="M525 268 L350 292" class="el"/>
+  <path d="M525 268 L480 233" class="el"/>
+  <path d="M565 268 L665 233" class="el"/>
+  <path d="M490 268 L290 233" class="el"/>
+  <path d="M685 292 L625 292" class="el"/>
+  <path d="M755 268 L720 233" class="el"/>
+  <path d="M895 215 L570 209" class="el"/>
+  <path d="M895 200 L640 129" class="el"/>
+</svg>
+<div class="diagram-caption">Compile-time .csproj dependency graph verified against all reconciliation decisions.</div></div>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Design Decision</th><th>Why Locked This Way</th><th>Trade-Off Accepted</th></tr></thead>
+    <tbody>
+      <tr><td><strong>RAG reads raw Npgsql; writes via <code>IDocumentStore</code></strong></td><td>Avoids referencing <code>Durability</code> from <code>RAG</code>; gives total SQL control over HNSW + <code>tsvector</code> RRF fusion.</td><td>Two data-access idioms (EF for writes, Npgsql for hybrid reads).</td></tr>
+      <tr><td><strong>RAG → Security reference retained</strong></td><td><code>SearchDocumentsTool</code> wraps retrieved chunks inside <code>UntrustedContentWrapper</code> immediately before returning to any caller.</td><td>Light coupling to Security's delimiter helper.</td></tr>
+      <tr><td><strong><code>ReadOnlyPgTool</code> uses raw Npgsql (no EF)</strong></td><td>Keeps <code>OpsPilot.Security</code> lean; ensures EF migration owner string never enters the dynamic SQL sandbox.</td><td>Separate connection string config key to maintain.</td></tr>
+      <tr><td><strong><code>Mcp.Server</code> owns <code>ops.mcp_tasks</code></strong></td><td>Decouples MCP host from <code>Api</code>/<code>platform.agent_runs</code> so VS Code/Claude Desktop async calls work independently.</td><td>Small extra table inside <code>ops.*</code> schema.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc-section" id="lifecycle" data-searchable="1">
+  <h2>3. End-to-End Request Lifecycle (10-Step Walkthrough)</h2>
+  <ol style="font-size:13.8px;line-height:1.7">
+    <li><strong>Browser submission (Angular v22.3.4):</strong> User asks <em>"Audit invoice INV-2026-0412 vs PO-2026-881 against 2026 policy and file an adjustment ticket if variance exceeds tolerance."</em> <code>auth.interceptor.ts</code> attaches the JWT bearer token; <code>run-stream.service.ts</code> opens an SSE stream to <code>POST /runs</code> (or fires <code>POST /runs?async=true</code> for background execution via <code>Channel&lt;QueuedRun&gt;</code>).</li>
+    <li><strong>Edge hardening (<code>OpsPilot.Api</code>):</strong> <code>GlobalExceptionHandler</code> catches unexpected faults as RFC 7807 <code>ProblemDetails</code>. <code>RateLimitingSetup</code> checks burst quotas (429) and verifies UTC daily spend in <code>platform.agent_runs</code> is below <code>DailyGlobalUsdCap</code>. <code>UseAuthentication</code> validates JWT; <code>TenantResolutionMiddleware</code> populates <code>HttpTenantProvider</code> from the <strong>validated JWT <code>tenant_id</code> claim</strong> (never an untrusted header!).</li>
+    <li><strong>Cancellation wiring:</strong> For interactive SSE streams, <code>CancellationBridge</code> links <code>HttpContext.RequestAborted</code> directly into the agent's <code>CancellationToken</code> so closing the browser tab stops LLM spend within milliseconds.</li>
+    <li><strong>Pre-flight safety &amp; prompt provenance:</strong> <code>PreLlmRedactor</code> masks synthetic/real PII and secret tokens using compiled regexes (<code>PiiPatterns</code>) <em>before</em> data leaves your network. <code>PromptLoader</code> reads the versioned Markdown prompt from <code>prompts/</code> and attaches its SHA-256 hash (<code>gen_ai.agent.version</code>).</li>
+    <li><strong>Bounded orchestration (<code>Agent</code> + <code>Core</code>):</strong> Inside MAF 1.29, <code>ContextCompactionMiddleware</code> keeps history under the token cap (pruning pairs only), <code>FunctionCallPairValidator</code> asserts 1:1 <code>CallId</code> pairing, <code>ModelRouterChatClient</code> picks fast <strong>Nemotron</strong> vs frontier <strong>Gemini</strong>, and <code>ResponseCacheHandler</code> checks composite-PK <code>(tenant_id, cache_key)</code> on read-only turns.</li>
+    <li><strong>Grounded retrieval + MCP tool calls:</strong> <code>ResearcherAgent</code> (read-only allow-list) calls <code>SearchDocumentsTool</code> (hybrid <code>pgvector</code> HNSW + <code>tsvector</code> GIN with mandatory <code>WHERE tenant_id = @t</code>, wrapped in <code>&lt;untrusted_document_content&gt;</code>) and invokes <code>QueryInvoiceStatus</code> / <code>GetVendorPolicy</code> / <code>ListOpenTickets</code> on <code>OpsPilot.Mcp.Server</code> over Streamable HTTP forwarding the caller's scoped JWT.</li>
+    <li><strong>Verification &amp; abstention:</strong> Deterministic <code>CitationValidator</code> checks every inline <code>[ChunkId]</code> against the retrieved set (&lt;1ms). Cross-model <code>VerifierAgent</code> (Nemotron judging Gemini draft!) inspects <em>only</em> <code>(draft, chunks)</code> with zero conversation bias. Weak evidence triggers 1 refined retry or clean refusal via <code>AbstentionPolicy</code>.</li>
+    <li><strong>Checkpoint + HITL pause (<code>Durability</code>):</strong> After every step, <code>CheckpointMiddleware</code> persists a <code>CanonicalJson</code> snapshot with <code>UNIQUE(tenant_id, run_id, step_index)</code>. When <code>ExecutorAgent</code> proposes <code>CreateAdjustmentTicket</code> (decorated with <code>[RequiresApproval]</code> + <code>[Idempotent]</code>), execution halts in <code>AwaitingApproval</code> and writes <code>platform.pending_approvals</code> (<code>xmin</code> token).</li>
+    <li><strong>Human sign-off &amp; exactly-once execution:</strong> Analyst opens Angular <code>/hitl</code>, inspects/edits args, clicks Approve (even twice after a container restart!). <code>IdempotencyMiddleware</code> atomically executes <code>INSERT idempotency_logs('InProgress')</code> inside a transaction <em>before</em> writing <code>ops.support_tickets</code>, guaranteeing single execution.</li>
+    <li><strong>Observability &amp; audit trail:</strong> OTel spans (<code>gen_ai.provider.name</code>, tokens, USD, latency, <code>agent.step_count</code>, W3C traceparent into MCP) pass through <code>RedactionProcessor</code> on export into Aspire Dashboard / Langfuse; <code>platform.session_outcomes</code> records episodic summary; user thumbs-down clicks populate <code>platform.run_feedback</code>.</li>
+  </ol>
+  <div class="diagram-box">
+<svg viewBox="0 0 1120 200" width="1120" height="200" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="OpsPilot Bounded ReAct Loop">
+  <defs>
+    <marker id="la" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#0f766e"/>
+    </marker>
+    <style>
+      .lb { fill: var(--surface); stroke: var(--primary); stroke-width: 1.7; rx: 8; }
+      .lr { fill: var(--rose-soft); stroke: var(--rose); stroke-width: 1.6; rx: 8; }
+      .lt { font-family: -apple-system, Segoe UI, sans-serif; font-size: 11.4px; font-weight: 800; fill: var(--text); }
+      .ls { font-family: Consolas, monospace; font-size: 9.4px; fill: var(--text-muted); }
+      .lp { stroke: #0f766e; stroke-width: 1.7; fill: none; marker-end: url(#la); }
+    </style>
+  </defs>
+  <rect x="14" y="55" width="142" height="58" class="lb"/><text x="85" y="80" text-anchor="middle" class="lt">1. Pre-Flight</text><text x="85" y="96" text-anchor="middle" class="ls">Redact·Compact·Pair</text>
+  <rect x="188" y="55" width="142" height="58" class="lb"/><text x="259" y="80" text-anchor="middle" class="lt">2. Route &amp; Cache</text><text x="259" y="96" text-anchor="middle" class="ls">Nemotron vs Gemini</text>
+  <rect x="362" y="55" width="142" height="58" class="lb"/><text x="433" y="80" text-anchor="middle" class="lt">3. Call LLM</text><text x="433" y="96" text-anchor="middle" class="ls">Cost + OTel Span</text>
+  <rect x="536" y="55" width="142" height="58" class="lb"/><text x="607" y="80" text-anchor="middle" class="lt">4. Budget/Stall</text><text x="607" y="96" text-anchor="middle" class="ls">Steps·Tok·USD·SHA</text>
+  <rect x="710" y="55" width="148" height="58" class="lb"/><text x="784" y="80" text-anchor="middle" class="lt">5. Exec Tools</text><text x="784" y="96" text-anchor="middle" class="ls">RBAC·WhenAll·Safe</text>
+  <rect x="890" y="55" width="120" height="58" class="lb"/><text x="950" y="80" text-anchor="middle" class="lt">6. Checkpoint</text><text x="950" y="96" text-anchor="middle" class="ls">PG + SSE emit</text>
+  <rect x="1032" y="55" width="76" height="58" class="lr"/><text x="1070" y="80" text-anchor="middle" class="lt">Exit</text><text x="1070" y="96" text-anchor="middle" class="ls">Verify</text>
+
+  <path d="M156 84 L188 84" class="lp"/><path d="M330 84 L362 84" class="lp"/><path d="M504 84 L536 84" class="lp"/>
+  <path d="M678 84 L710 84" class="lp"/><path d="M858 84 L890 84" class="lp"/><path d="M1010 84 L1032 84" class="lp"/>
+  <path d="M950 113 L950 154 L85 154 L85 113" class="lp"/>
+  <text x="520" y="147" text-anchor="middle" class="ls">If tool calls emitted &amp; budgets healthy -&gt; append paired FunctionResultContent &amp; loop</text>
+  <text x="520" y="182" text-anchor="middle" class="ls" style="fill:var(--rose)">Abort exits: Stop | MaxSteps | MaxTokens | MaxCost | Stall | Cancelled (tab closed) | Error</text>
+</svg>
+<div class="diagram-caption">Bounded ReAct execution cycle enforced inside both raw AgentLoopRunner (W3) and MAF middleware (W7).</div></div>
+</section>
+
+<section class="doc-section" id="durability-state" data-searchable="1">
+  <h2>4. Durable Execution, HITL &amp; Atomic Idempotency State Machine</h2>
+  <p>Standard request-response demos break the moment an API container restarts, an approval takes 6 hours, or an impatient user double-clicks <strong>Approve</strong>. OpsPilot guarantees crash recovery and exactly-once writes through three coordinated PostgreSQL mechanisms:</p>
+  <div class="diagram-box">
+<svg viewBox="0 0 1180 220" width="1180" height="220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Durable Checkpoint HITL and Atomic Idempotency State Machine">
+  <defs>
+    <marker id="ha" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto">
+      <path d="M 0 0 L 10 5 L 0 10 z" fill="#475569"/>
+    </marker>
+    <style>
+      .s { fill: var(--surface); stroke: var(--border-strong); stroke-width: 1.8; rx: 10; }
+      .sp { fill: var(--primary-soft); stroke: var(--primary); stroke-width: 2; rx: 10; }
+      .sw { fill: var(--amber-soft); stroke: var(--amber); stroke-width: 2; rx: 10; }
+      .se { fill: var(--emerald-soft); stroke: var(--emerald); stroke-width: 2; rx: 10; }
+      .sr { fill: var(--rose-soft); stroke: var(--rose); stroke-width: 2; rx: 10; }
+      .st { font-family: -apple-system, Segoe UI, sans-serif; font-size: 12px; font-weight: 800; fill: var(--text); }
+      .ss { font-family: Consolas, monospace; font-size: 9.8px; fill: var(--text-muted); }
+      .ar { stroke: #475569; stroke-width: 1.7; fill: none; marker-end: url(#ha); }
+    </style>
+  </defs>
+  <rect x="18" y="68" width="130" height="62" class="sp"/><text x="83" y="95" text-anchor="middle" class="st">Running</text><text x="83" y="113" text-anchor="middle" class="ss">Ckpt after step</text>
+  <rect x="195" y="68" width="155" height="62" class="sw"/><text x="272" y="95" text-anchor="middle" class="st">AwaitingApproval</text><text x="272" y="113" text-anchor="middle" class="ss">Survives docker kill!</text>
+  <rect x="398" y="20" width="150" height="54" class="sr"/><text x="473" y="45" text-anchor="middle" class="st">Rejected / Expired</text><text x="473" y="62" text-anchor="middle" class="ss">30s sweep / IgnoreQF</text>
+  <rect x="398" y="118" width="190" height="68" class="sp"/><text x="493" y="143" text-anchor="middle" class="st">Atomic PK Claim</text><text x="493" y="160" text-anchor="middle" class="ss">INSERT idemp_logs</text><text x="493" y="175" text-anchor="middle" class="ss">('InProgress') + xmin</text>
+  <rect x="640" y="118" width="155" height="68" class="s"/><text x="717" y="143" text-anchor="middle" class="st">Execute Write Tool</text><text x="717" y="160" text-anchor="middle" class="ss">argsHash verified</text><text x="717" y="175" text-anchor="middle" class="ss">Duplicate -> Replay!</text>
+  <rect x="845" y="118" width="150" height="68" class="se"/><text x="920" y="143" text-anchor="middle" class="st">Succeeded</text><text x="920" y="160" text-anchor="middle" class="ss">Mark Succeeded</text><text x="920" y="175" text-anchor="middle" class="ss">Resume remaining</text>
+  <rect x="1038" y="118" width="128" height="68" class="sr"/><text x="1102" y="143" text-anchor="middle" class="st">DLQ / Failed</text><text x="1102" y="160" text-anchor="middle" class="ss">dead_letter_runs</text><text x="1102" y="175" text-anchor="middle" class="ss">Manual inspect</text>
+
+  <path d="M148 99 L195 99" class="ar"/>
+  <text x="171" y="90" text-anchor="middle" class="ss">[ReqApp]</text>
+  <path d="M350 86 L398 48" class="ar"/>
+  <text x="366" y="55" text-anchor="middle" class="ss">Reject</text>
+  <path d="M350 112 L398 148" class="ar"/>
+  <text x="360" y="142" text-anchor="middle" class="ss">Approve</text>
+  <path d="M588 152 L640 152" class="ar"/>
+  <path d="M795 152 L845 152" class="ar"/>
+  <path d="M995 152 L1038 152" class="ar" style="stroke-dasharray:4,3"/>
+  <path d="M920 118 L920 82 L83 82 L83 68" class="ar" style="stroke-dasharray:4,3"/>
+  <text x="720" y="75" text-anchor="middle" class="ss">Return tool result &amp; resume loop</text>
+</svg>
+<div class="diagram-caption">State transitions surviving docker kill restarts and concurrent approval clicks via PostgreSQL UNIQUE constraints + xmin.</div></div>
+  <div class="card-grid">
+    <div class="mini-card"><h4>1. Step-Boundary Checkpointing</h4><p style="font-size:13px;margin:0">Every completed turn persists <code>CanonicalJson</code>-serialized messages + completed read-only tool flags into <code>platform.agent_checkpoints</code> keyed by <strong><code>UNIQUE(tenant_id, run_id, step_index)</code></strong>. Resuming skips finished RO calls (preventing non-idempotent replay).</p></div>
+    <div class="mini-card"><h4>2. Optimistic Concurrency (<code>xmin</code>)</h4><p style="font-size:13px;margin:0"><code>PendingApprovalEntity</code> maps PostgreSQL's system <code>xmin</code> column as an EF Core concurrency token. If two reviewers click Approve and Reject simultaneously, the second <code>UPDATE</code> hits <code>DbUpdateConcurrencyException</code> instead of silently overwriting the decision.</p></div>
+    <div class="mini-card"><h4>3. Atomic Primary-Key Claim</h4><p style="font-size:13px;margin:0"><code>IdempotencyKey = SHA-256 hex(RunId + ToolCallId + CanonicalArgsHash)</code>. Before calling the write action, we atomically <code>INSERT ('InProgress')</code>. If PK conflict occurs, return existing result (<code>Succeeded</code>) or 409 retry-later (<code>InProgress</code>) — <strong>never check-then-insert!</strong></p></div>
+  </div>
+</section>
+
+<section class="doc-section" id="database" data-searchable="1">
+  <h2>5. Dual-Schema PostgreSQL 17 + pgvector Data Architecture</h2>
+  <div class="two-col">
+    <div class="mini-card"><h4><code>platform.*</code> Schema (12 Tables — EF Core Owned)</h4>
+      <ul style="font-size:12.6px;margin:4px 0 0 18px">
+        <li><code>agent_runs</code> — parent FK anchor, status, USD spend sum</li>
+        <li><code>agent_sessions</code> — persistent JSONB threads, idx <code>expires_at</code></li>
+        <li><code>session_outcomes</code> — episodic memory summaries</li>
+        <li><code>agent_checkpoints</code> — <code>UNIQUE(tenant,run,step)</code></li>
+        <li><code>pending_approvals</code> — HITL queue, <code>xmin</code> token</li>
+        <li><code>idempotency_logs</code> — PK <code>idempotency_key</code> atomic claim</li>
+        <li><code>dead_letter_runs</code> — resumable failed async jobs</li>
+        <li><code>documents</code> — <code>UNIQUE(tenant,hash)</code> + active <code>doc_name</code> idx</li>
+        <li><code>document_chunks</code> — <code>vector(N)</code> HNSW + <code>tsvector</code> GIN</li>
+        <li><code>response_cache</code> — <strong>composite PK <code>(tenant,cache_key)</code></strong></li>
+        <li><code>run_feedback</code> — thumbs up/down, <code>CHECK rating IN (-1,1)</code></li>
+        <li><code>security_events</code> — blocked tools, injections, SQL, exfil</li>
+      </ul>
+    </div>
+    <div class="mini-card"><h4><code>ops.*</code> Schema (6 Tables — Raw SQL Owned)</h4>
+      <ul style="font-size:12.6px;margin:4px 0 0 18px">
+        <li><code>vendors</code> — supplier codes, payment terms, PII fields</li>
+        <li><code>purchase_orders</code> — department &amp; approved amounts</li>
+        <li><code>invoices</code> — billed vs PO amount, hold reasons</li>
+        <li><code>vendor_policies</code> — structured active limits &amp; tolerance</li>
+        <li><code>support_tickets</code> — dispute/adjustment exception queue</li>
+        <li><code>mcp_tasks</code> — independent async task store for <code>Mcp.Server</code></li>
+      </ul>
+      <div class="callout warn" style="margin:10px 0 0;font-size:12.2px"><strong>Neon Connection Split:</strong> Always run <code>dotnet ef database update</code> over Neon's <strong>direct (unpooled)</strong> URL; use the <strong>pooled</strong> URL for runtime API traffic.</div>
+    </div>
+  </div>
+  <details><summary><span>Full <code>data/seed-sql/01-ops-schema.sql</code> + Read-Only Role SQL</span><span class="badge neon">PG17 Ready</span></summary><div class="det-body"><div class="code-block"><div class="code-head"><span>sql</span><button type="button" class="copy-btn">Copy</button></div><pre><code>-- data/seed-sql/01-ops-schema.sql  (ops.* is SQL-owned; platform.* is EF Core-owned!)
+CREATE SCHEMA IF NOT EXISTS ops;
+
+CREATE TABLE IF NOT EXISTS ops.vendors (
+  vendor_id                 UUID PRIMARY KEY DEFAULT gen_random_uuid(),
+  tenant_id                 VARCHAR(64) NOT NULL,
+  vendor_code               VARCHAR(32) NOT NULL,
+  name                      VARCHAR(200) NOT NULL,
+  category                  VARCHAR(64) NOT NULL,   -- CloudInfra | Logistics | Consulting | OfficeSupplies
+  status                    VARCHAR(24) NOT NULL,   -- Active | OnHold | Suspended
+  default_payment_terms_days INT NOT NULL DEFAULT 45,
+  tax_id                    VARCHAR(64),            -- PII redaction target
+  contact_email             VARCHAR(160),           -- PII redaction target
+  bank_account_last4        CHAR(4),
+  UNIQUE (tenant_id, vendor_code)
+);
+
+CREATE TABLE IF NOT EXISTS ops.purchase_orders (
+  po_number        VARCHAR(40) NOT NULL,
+  tenant_id        VARCHAR(64) NOT NULL,
+  vendor_id        UUID NOT NULL REFERENCES ops.vendors(vendor_id),
+  department       VARCHAR(64) NOT NULL,
+  approved_amount  NUMERIC(12,2) NOT NULL,
+  received_amount  NUMERIC(12,2) NOT NULL DEFAULT 0,
+  currency         CHAR(3) NOT NULL DEFAULT &#x27;USD&#x27;,
+  status           VARCHAR(24) NOT NULL,            -- Open | PartiallyReceived | Received | Closed
+  PRIMARY KEY (tenant_id, po_number)
+);
+
+CREATE TABLE IF NOT EXISTS ops.invoices (
+  invoice_number  VARCHAR(40) NOT NULL,
+  tenant_id       VARCHAR(64) NOT NULL,
+  vendor_id       UUID NOT NULL REFERENCES ops.vendors(vendor_id),
+  po_number       VARCHAR(40),
+  billed_amount   NUMERIC(12,2) NOT NULL,
+  currency        CHAR(3) NOT NULL DEFAULT &#x27;USD&#x27;,
+  invoice_date    DATE NOT NULL,
+  due_date        DATE NOT NULL,
+  status          VARCHAR(24) NOT NULL,             -- Pending | OnHold | Approved | Paid | Disputed | Rejected
+  hold_reason     VARCHAR(64),                      -- PriceVariance | MissingPO | DuplicateDetected | ExpiredPolicy
+  PRIMARY KEY (tenant_id, invoice_number)
+);
+
+CREATE TABLE IF NOT EXISTS ops.vendor_policies (
+  policy_code           VARCHAR(40) NOT NULL,
+  tenant_id             VARCHAR(64) NOT NULL,
+  department            VARCHAR(64) NOT NULL,
+  category              VARCHAR(64) NOT NULL,
+  effective_year        INT NOT NULL,
+  is_active             BOOLEAN NOT NULL DEFAULT TRUE,
+  max_auto_approve_usd  NUMERIC(12,2) NOT NULL,
+  variance_tolerance_pct NUMERIC(5,2) NOT NULL,
+  payment_terms_days    INT NOT NULL,
+  late_fee_cap_pct      NUMERIC(5,2) NOT NULL,
+  PRIMARY KEY (tenant_id, policy_code)
+);
+
+CREATE TABLE IF NOT EXISTS ops.support_tickets (
+  ticket_number   VARCHAR(40) NOT NULL,
+  tenant_id       VARCHAR(64) NOT NULL,
+  vendor_id       UUID NOT NULL REFERENCES ops.vendors(vendor_id),
+  invoice_number  VARCHAR(40),
+  ticket_type     VARCHAR(40) NOT NULL,             -- Dispute | Adjustment | PaymentDelay | Onboarding
+  priority        VARCHAR(16) NOT NULL,             -- Low | Medium | High | Critical
+  status          VARCHAR(24) NOT NULL,             -- Open | WaitingOnVendor | Escalated | Resolved
+  summary         TEXT NOT NULL,
+  assigned_team   VARCHAR(64) NOT NULL,
+  created_at      TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  PRIMARY KEY (tenant_id, ticket_number)
+);
+
+-- Independent async task store for OpsPilot.Mcp.Server (Gap 4 fix!)
+CREATE TABLE IF NOT EXISTS ops.mcp_tasks (
+  task_id      UUID PRIMARY KEY,
+  tenant_id    VARCHAR(64) NOT NULL,
+  tool_name    VARCHAR(100) NOT NULL,
+  status       VARCHAR(24) NOT NULL,                -- Queued | Running | Completed | Failed
+  result_json  JSONB,
+  error_text   TEXT,
+  created_at   TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at   TIMESTAMPTZ NOT NULL DEFAULT NOW()
+);
+
+-- deploy/sql/init-readonly-user.sql (Dual-layer security!)
+-- CREATE ROLE opspilot_ro LOGIN PASSWORD &#x27;CHANGE_ME&#x27; NOSUPERUSER NOCREATEDB NOCREATEROLE;
+-- ALTER ROLE opspilot_ro SET statement_timeout = &#x27;3s&#x27;;
+-- GRANT USAGE ON SCHEMA ops TO opspilot_ro;
+-- GRANT SELECT ON ALL TABLES IN SCHEMA ops TO opspilot_ro;
+-- REVOKE ALL ON SCHEMA platform FROM opspilot_ro;</code></pre></div></div></details>
+</section>
+
+<section class="doc-section" id="multi-tenancy" data-searchable="1">
+  <h2>6. Multi-Tenancy &amp; Background Worker Concurrency Deep Dive</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Layer</th><th>How Tenant Isolation Is Enforced</th><th>What Breaks Without It</th></tr></thead>
+    <tbody>
+      <tr><td><strong>HTTP Edge</strong></td><td><code>TenantResolutionMiddleware</code> extracts <code>tenant_id</code> strictly from validated JWT claims into <code>HttpTenantProvider</code>.</td><td>Header spoofing (<code>X-Tenant-Id</code>) lets attackers read any customer's data.</td></tr>
+      <tr><td><strong>EF Core Reads</strong></td><td><code>HasQueryFilter(e =&gt; e.TenantId == this.CurrentTenantId)</code> bound to DbContext <em>instance property</em>.</td><td>Static closure captures the first tenant permanently inside EF model cache!</td></tr>
+      <tr><td><strong>EF Core Writes</strong></td><td><code>SaveChangesAsync</code> auto-stamps <code>TenantId</code> on <code>Added</code> (throws if null) and forbids mutating <code>TenantId</code> on <code>Modified</code>.</td><td><code>HasQueryFilter</code> protects reads ONLY—cross-tenant inserts slip through!</td></tr>
+      <tr><td><strong>Raw Hybrid SQL &amp; MCP</strong></td><td>Mandatory <code>WHERE tenant_id = @tenantId</code> parameter bound from JWT / <code>SearchQuery.TenantId</code> (no default).</td><td>pgvector HNSW similarity search ignores EF Core global filters completely.</td></tr>
+      <tr><td><strong>Background Workers</strong></td><td><code>RunBackgroundWorker</code> drains <code>Channel&lt;QueuedRun&gt;</code>, creates <code>IServiceScopeFactory</code> scope, calls <code>tenantProvider.BeginScope(item.TenantId)</code> (<code>AsyncLocal</code>). <code>ApprovalExpiryWorker</code> uses explicit <code>.IgnoreQueryFilters()</code> across tenants.</td><td>Detached <code>Task.Run</code> hits <code>ObjectDisposedException</code>; workers without scope see 0 rows silently!</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc-section" id="why-not-agent" data-searchable="1">
+  <h2>7. “Why NOT an Agent Here?” — Deterministic Boundaries</h2>
+  <p>Senior engineering judgment means knowing where <strong>NOT</strong> to spend LLM tokens or accept probabilistic risk. These 7 capabilities stay strictly deterministic C# or PostgreSQL constraints:</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Concern</th><th>Deterministic Mechanism</th><th>Why Never Delegate to an LLM</th></tr></thead>
+    <tbody>
+      <tr><td>Citation ID validity</td><td>Compiled regex + HashSet membership (<code>CitationValidator</code>)</td><td>LLMs hallucinate/rubber-stamp fake chunk IDs; set lookup is exact, free, &lt;1ms.</td></tr>
+      <tr><td>Tenant isolation &amp; RBAC</td><td>SQL <code>WHERE tenant_id=@t</code> + compiled <code>ToolAllowList.cs</code></td><td>System prompts are text, not security walls; indirect injection bypasses prompt rules.</td></tr>
+      <tr><td>Cost &amp; step ceilings</td><td><code>AgentBudget.cs</code> + <code>RateLimitingSetup.cs</code></td><td>Models cannot reliably track cumulative tokens or USD across turns.</td></tr>
+      <tr><td>Exactly-once writes</td><td>PostgreSQL PK claim on <code>idempotency_key</code> + <code>xmin</code></td><td>Double-clicks and retries are distributed races requiring ACID constraints.</td></tr>
+      <tr><td>SQL safety &amp; row caps</td><td>AST validator + RO PG role + <code>LIMIT 50</code> + <code>3s</code> timeout</td><td>Generated SQL can never be trusted to stay small, fast, or read-only.</td></tr>
+      <tr><td>Variance / deadline math</td><td>Plain C# arithmetic (<code>(billed - po) / po</code>)</td><td>Deterministic math beats token prediction—especially for financial/contract rules.</td></tr>
+      <tr><td>Simple intent triage</td><td>Rule-based heuristics in <code>ModelRouterChatClient</code></td><td>Zero-latency regex/rules beat calling a classifier LLM on obvious greetings/lookups.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc-section" id="principles" data-searchable="1">
+  <h2>8. 12 Core Engineering Design Principles</h2>
+  <div class="card-grid">
+    <div class="mini-card"><h4>1. Invert Dependencies</h4><p style="font-size:12.8px;margin:0"><code>Core</code> holds pure interfaces &amp; zero DB/SDK refs. Test the loop in milliseconds offline.</p></div>
+    <div class="mini-card"><h4>2. Defense in Depth</h4><p style="font-size:12.8px;margin:0">Combine XML delimiters, code allow-lists, pre-LLM redaction, AST validation, RO DB role, and HITL.</p></div>
+    <div class="mini-card"><h4>3. Atomic Idempotency</h4><p style="font-size:12.8px;margin:0">Assume every webhook, retry, and human click arrives twice. Claim PK before side effects.</p></div>
+    <div class="mini-card"><h4>4. Bounded Autonomy</h4><p style="font-size:12.8px;margin:0">Every run carries MaxSteps, MaxTokens, MaxCostUsd, StallDetector, and CancellationToken.</p></div>
+    <div class="mini-card"><h4>5. Version Prompts as Code</h4><p style="font-size:12.8px;margin:0">External Markdown in <code>prompts/</code> with SHA-256 hash tagging traces, caches, and CI triggers.</p></div>
+    <div class="mini-card"><h4>6. Deterministic First, Judge Second</h4><p style="font-size:12.8px;margin:0">Assert tools, Recall@K, JSON, cost, latency deterministically; cross-model judge prose only.</p></div>
+    <div class="mini-card"><h4>7. Fail Safe &amp; Recoverable</h4><p style="font-size:12.8px;margin:0">Structured error JSON for LLM self-recovery; PG checkpoints + DLQ for fatal infrastructure crashes.</p></div>
+    <div class="mini-card"><h4>8. Observability by Construction</h4><p style="font-size:12.8px;margin:0">Traces, metrics, cost logs, and redaction built in W1 &amp; W8 — never bolted on after incidents.</p></div>
+    <div class="mini-card"><h4>9. Least Privilege Per Role</h4><p style="font-size:12.8px;margin:0">Split single agents ONLY for real permission/context/model boundaries (RO Researcher vs Write Executor).</p></div>
+    <div class="mini-card"><h4>10. Typed Contracts Over Free Text</h4><p style="font-size:12.8px;margin:0"><code>WorkflowState</code> records stop telephone-game drift between multi-agent nodes.</p></div>
+    <div class="mini-card"><h4>11. Separate Auth From Authz</h4><p style="font-size:12.8px;margin:0">JWT signature/<code>aud</code> verifies identity; per-tool scopes + SQL <code>tenant_id</code> authorize actions.</p></div>
+    <div class="mini-card"><h4>12. Measure Unit Economics</h4><p style="font-size:12.8px;margin:0">Never ship routing or caching without a 30-case before/after cost + p95 + accuracy table.</p></div>
+  </div>
+</section>
+
+<section class="doc-section" id="stride" data-searchable="1">
+  <h2>9. STRIDE Threat Model &amp; Mitigations</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>STRIDE Category</th><th>Agent-Specific Attack Vector</th><th>OpsPilot Defense Layer</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Spoofing</strong></td><td>Forged <code>X-Tenant-Id</code> header or stolen unrelated JWT calling <code>/mcp</code></td><td>JWT signature + strict <code>aud</code> validation + claims-only <code>tenant_id</code> binding</td></tr>
+      <tr><td><strong>Tampering</strong></td><td>Indirect prompt injection in vendor PDF trying to alter workflow or close XML tag</td><td>Escape-safe <code>UntrustedContentWrapper</code> + compiled <code>ToolAllowList</code> + HITL review</td></tr>
+      <tr><td><strong>Repudiation</strong></td><td>Denying who approved an invoice hold or edited tool args</td><td><code>pending_approvals.decided_by</code> + <code>edited_args_json</code> + <code>idempotency_logs</code> + OTel spans</td></tr>
+      <tr><td><strong>Information Disclosure</strong></td><td>PII leaking to Gemini/Nemotron logs, trace exports, or cross-tenant RAG</td><td><code>PreLlmRedactor</code> + <code>RedactionProcessor</code> + SQL <code>WHERE tenant_id</code> + <code>ExfiltrationGuard</code></td></tr>
+      <tr><td><strong>Denial of Service</strong></td><td>Infinite tool loop, 200-row ticket dump, burst API attack draining keys</td><td><code>StallDetector</code> + <code>AgentBudget</code> + <code>LIMIT 50</code> + 3s timeout + <code>RateLimiter</code> + Daily USD Cap</td></tr>
+      <tr><td><strong>Elevation of Privilege</strong></td><td>Researcher invoking write tools or dynamic SQL reading <code>platform.*</code></td><td>Deny-by-default <code>ToolPermissionMiddleware</code> + RO PG role (no <code>platform.*</code> grants)</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc-section" id="domain-swap" data-searchable="1">
+  <h2>10. Domain Portability: Generic Vendor Ops → APFA / Union Ops</h2>
+  <p>Because <code>Core</code>, <code>AI</code>, <code>Observability</code>, <code>Security</code>, <code>Durability</code>, and <code>Agent</code> contain zero procurement vocabulary, adapting OpsPilot for a future approved client pilot (such as Flight Attendant Union Daily Ops inside a private company-owned repo) touches only 4 isolated surfaces (~1–2 weeks):</p>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Swappable Surface</th><th>Generic Vendor Ops (Public Portfolio)</th><th>Union Daily Ops (Private Pilot Only)</th></tr></thead>
+    <tbody>
+      <tr><td><code>data/seed-sql/</code></td><td><code>vendors, purchase_orders, invoices, vendor_policies, support_tickets</code></td><td><code>members, duty_events, cba_rules, member_tickets, grievance_drafts</code></td></tr>
+      <tr><td><code>data/seed-docs/</code></td><td>2025/2026 procurement policies, approval matrix, freight/IT SOPs</td><td>Approved CBA excerpts, Letters of Agreement (LOAs), arbitration digests</td></tr>
+      <tr><td><code>Mcp.Server/Tools/</code></td><td><code>QueryInvoiceStatus</code>, <code>GetVendorPolicy</code>, <code>ListOpenTickets</code></td><td><code>QueryDutyOrClaim</code>, <code>GetActiveContractRule</code>, <code>ListMemberTickets</code> + C# <code>FilingDeadlineCalculator</code></td></tr>
+      <tr><td><code>prompts/</code> &amp; Evals</td><td>Invoice variance rules; <code>CreateAdjustmentTicket</code> HITL; 30 vendor cases</td><td>LOA precedence rules; <code>DraftGrievanceCase</code> HITL (zero autonomous filings!); synthetic cases</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section class="doc-section" id="slos" data-searchable="1">
+  <h2>11. Production SLO Targets &amp; Unit-Economics Worksheet</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Metric</th><th>Target SLO</th><th>Where Measured</th><th>Alert / Gate Action</th></tr></thead>
+    <tbody>
+      <tr><td>PR Smoke Eval Pass Rate</td><td><strong>&ge; 85%</strong></td><td>GitHub Actions <code>eval.yml</code></td><td>Hard block PR merge</td></tr>
+      <tr><td>Adversarial Injection Block Rate</td><td><strong>100% (10/10+)</strong></td><td><code>SecurityEvalTests</code></td><td>Hard block merge on ANY leak</td></tr>
+      <tr><td>Retrieval Recall@K</td><td><strong>&ge; 85%–90%</strong></td><td><code>RecallAtKAssertion</code> (<code>docs/EVALS.md</code>)</td><td>Inspect chunking / HNSW / filters before touching prompts</td></tr>
+      <tr><td>Interactive Latency (p95)</td><td><strong>&lt; 6s</strong> (simple &lt; 2s)</td><td><code>AgentMetrics</code> histogram</td><td>Audit sequential tools, routing, prompt bloat</td></tr>
+      <tr><td>Cost Per Request (avg)</td><td><strong>&le; $0.05</strong> (hard cap $0.10)</td><td><code>CostTrackingHandler</code> + <code>agent_runs</code></td><td>Adjust router ratios, compaction threshold, cache TTL</td></tr>
+      <tr><td>Crash Recovery Integrity</td><td><strong>0 duplicate writes</strong></td><td><code>HitlConcurrencyTests</code> + MP5</td><td>Page on any <code>dead_letter_runs</code> spike</td></tr>
+    </tbody>
+  </table></div>
+  <div class="callout info"><strong>Free-Tier Budget Tip:</strong> During development, pair <strong>Neon Free Tier PostgreSQL</strong> (or local Docker <code>pgvector:pg17</code>), <strong>Ollama local</strong> for loop smoke debugging, <strong>Google Gemini free/low-cost tier</strong> for primary reasoning + <code>gemini-embedding-2</code>, and <strong>NVIDIA NIM free endpoints</strong> for Nemotron routing/judging. Your actual spend across all 24 weeks stays minimal!</div>
+</section>
+<section class="doc-section" id="rag-pipeline" data-searchable="1">
+  <h2>12. Hybrid Agentic RAG Pipeline (Ingestion + Query + Verification)</h2>
+  <p>Ingestion and querying stay strictly decoupled behind <code>IDocumentStore</code> (writes in <code>Durability</code>) and <code>PgVectorSearchRepository</code> (reads in <code>RAG</code>). Re-uploading an identical file hash is an idempotent no-op, while editing an existing filename cleanly deactivates and removes superseded chunks inside a transaction before indexing the updated vectors.</p>
+  <div class="diagram-box">
+<svg viewBox="0 0 1160 220" width="1160" height="220" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Hybrid Agentic RAG Pipeline on Neon pgvector">
+  <defs>
+    <marker id="ra" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#0369a1"/></marker>
+    <style>
+      .rb { fill: var(--sky-soft); stroke: var(--sky); stroke-width: 1.7; rx: 8; }
+      .re { fill: var(--emerald-soft); stroke: var(--emerald); stroke-width: 1.7; rx: 8; }
+      .rr { fill: var(--rose-soft); stroke: var(--rose); stroke-width: 1.7; rx: 8; }
+      .rt { font-family: -apple-system, Segoe UI, sans-serif; font-size: 11.4px; font-weight: 800; fill: var(--text); }
+      .rs { font-family: Consolas, monospace; font-size: 9.5px; fill: var(--text-muted); }
+      .rp { stroke: #0369a1; stroke-width: 1.7; fill: none; marker-end: url(#ra); }
+    </style>
+  </defs>
+  <rect x="14" y="20" width="165" height="62" class="rb"/><text x="96" y="46" text-anchor="middle" class="rt">1. PDF + Hash</text><text x="96" y="64" text-anchor="middle" class="rs">DocHashTracker replace</text>
+  <rect x="208" y="20" width="165" height="62" class="rb"/><text x="290" y="46" text-anchor="middle" class="rt">2. Chunker</text><text x="290" y="64" text-anchor="middle" class="rs">300-500 tok · ChunkId</text>
+  <rect x="402" y="20" width="190" height="62" class="rb"/><text x="497" y="46" text-anchor="middle" class="rt">3. gemini-embedding-2</text><text x="497" y="64" text-anchor="middle" class="rs">768/1536d auto-norm</text>
+  <rect x="622" y="20" width="225" height="62" class="re"/><text x="734" y="46" text-anchor="middle" class="rt">4. platform.document_chunks</text><text x="734" y="64" text-anchor="middle" class="rs">HNSW &lt;=&gt; + tsvector GIN</text>
+
+  <rect x="14" y="130" width="165" height="62" class="rb"/><text x="96" y="156" text-anchor="middle" class="rt">Query + Filters</text><text x="96" y="174" text-anchor="middle" class="rs">FilterWhitelist + tenant</text>
+  <rect x="208" y="130" width="190" height="62" class="re"/><text x="303" y="156" text-anchor="middle" class="rt">RRF Hybrid Fusion</text><text x="303" y="174" text-anchor="middle" class="rs">vec + ts_rank (tenant=@t)</text>
+  <rect x="428" y="130" width="195" height="62" class="rr"/><text x="525" y="156" text-anchor="middle" class="rt">UntrustedWrapper</text><text x="525" y="174" text-anchor="middle" class="rs">Compact &lt;=400 tok XML</text>
+  <rect x="652" y="130" width="210" height="62" class="rb"/><text x="757" y="156" text-anchor="middle" class="rt">Citation + Verifier</text><text x="757" y="174" text-anchor="middle" class="rs">Regex set + Nemotron</text>
+  <rect x="892" y="130" width="248" height="62" class="rr"/><text x="1016" y="156" text-anchor="middle" class="rt">Abstain / Retry (max 1) / Emit</text><text x="1016" y="174" text-anchor="middle" class="rs">Refusal = first-class outcome</text>
+
+  <path d="M179 51 L208 51" class="rp"/><path d="M373 51 L402 51" class="rp"/><path d="M592 51 L622 51" class="rp"/>
+  <path d="M734 82 L734 106 L303 106 L303 130" class="rp"/>
+  <path d="M179 161 L208 161" class="rp"/><path d="M398 161 L428 161" class="rp"/><path d="M623 161 L652 161" class="rp"/><path d="M862 161 L892 161" class="rp"/>
+</svg>
+<div class="diagram-caption">Two-row pipeline linking idempotent ingestion (top) with tenant-isolated RRF retrieval, delimiter sandboxing, and two-layer verification (bottom).</div></div>
+  <div class="callout info"><strong>Embedding Space Warning:</strong> <code>gemini-embedding-2</code> (default 3072d, supports auto-renormalized 768 / 1536 / 3072) and <code>gemini-embedding-001</code> use <strong>incompatible vector spaces</strong>. Lock one model + dimension in <code>appsettings.json</code> and record it on <code>platform.documents</code>; changing embedding models requires re-embedding the entire corpus.</div>
+</section>
+
+<section class="doc-section" id="ci-pipeline" data-searchable="1">
+  <h2>13. AgentOps CI/CD Eval Gate Architecture (<code>eval.yml</code>)</h2>
+  <p>Every prompt edit, model slug bump, or tool schema change is treated as a production code change subject to deterministic assertions, standalone Recall@K checks, adversarial security gates, and cross-model LLM judging against a clean <code>pgvector/pgvector:pg17</code> container.</p>
+  <div class="diagram-box">
+<svg viewBox="0 0 1140 190" width="1140" height="190" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="GitHub Actions CI Evaluation Pipeline">
+  <defs>
+    <marker id="ca" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="6.5" markerHeight="6.5" orient="auto"><path d="M 0 0 L 10 5 L 0 10 z" fill="#3730a3"/></marker>
+    <style>
+      .cb { fill: var(--accent-soft); stroke: var(--accent); stroke-width: 1.7; rx: 8; }
+      .ce { fill: var(--emerald-soft); stroke: var(--emerald); stroke-width: 1.7; rx: 8; }
+      .cr { fill: var(--rose-soft); stroke: var(--rose); stroke-width: 1.7; rx: 8; }
+      .ct { font-family: -apple-system, Segoe UI, sans-serif; font-size: 11.4px; font-weight: 800; fill: var(--text); }
+      .cs { font-family: Consolas, monospace; font-size: 9.4px; fill: var(--text-muted); }
+      .cp { stroke: #3730a3; stroke-width: 1.7; fill: none; marker-end: url(#ca); }
+    </style>
+  </defs>
+  <rect x="14" y="55" width="165" height="72" class="cb"/><text x="96" y="83" text-anchor="middle" class="ct">Trigger</text><text x="96" y="100" text-anchor="middle" class="cs">PR / Nightly 03:00</text><text x="96" y="114" text-anchor="middle" class="cs">prompts/** push</text>
+  <rect x="208" y="55" width="165" height="72" class="cr"/><text x="290" y="83" text-anchor="middle" class="ct">Fork Guard + Cap</text><text x="290" y="100" text-anchor="middle" class="cs">Skip untrusted fork</text><text x="290" y="114" text-anchor="middle" class="cs">CI_MAX_EVAL_USD</text>
+  <rect x="402" y="55" width="175" height="72" class="ce"/><text x="489" y="83" text-anchor="middle" class="ct">Boot pgvector:pg17</text><text x="489" y="100" text-anchor="middle" class="cs">Migrations + Seed</text><text x="489" y="114" text-anchor="middle" class="cs">Unit + Integ Tests</text>
+  <rect x="606" y="20" width="235" height="58" class="cb"/><text x="723" y="45" text-anchor="middle" class="ct">PR: Smoke(10) + Sec(10)</text><text x="723" y="62" text-anchor="middle" class="cs">Block &lt;85% or ANY sec fail</text>
+  <rect x="606" y="104" width="235" height="58" class="cb"/><text x="723" y="129" text-anchor="middle" class="ct">Nightly/Push: Full(30)+Sec</text><text x="723" y="146" text-anchor="middle" class="cs">Gemini &lt;-&gt; Nemotron Judge</text>
+  <rect x="875" y="55" width="248" height="72" class="ce"/><text x="999" y="83" text-anchor="middle" class="ct">Publish Gate + Diff</text><text x="999" y="100" text-anchor="middle" class="cs">PR Markdown Comment</text><text x="999" y="114" text-anchor="middle" class="cs">Artifact &amp; Trend History</text>
+
+  <path d="M179 91 L208 91" class="cp"/><path d="M373 91 L402 91" class="cp"/>
+  <path d="M577 80 L606 49" class="cp"/><path d="M577 104 L606 133" class="cp"/>
+  <path d="M841 49 L875 80" class="cp"/><path d="M841 133 L875 104" class="cp"/>
+</svg>
+<div class="diagram-caption">Fork-safe GitHub Actions evaluation pipeline protecting API secrets while blocking quality/security regressions before merge.</div></div>
+</section>
+
+<section class="doc-section" id="neon-ops" data-searchable="1">
+  <h2>14. Neon Free Tier PostgreSQL Scaling, Branching &amp; Local Parity</h2>
+  <div class="table-wrap"><table>
+    <thead><tr><th>Concern</th><th>Production / Cloud (Neon Free Tier)</th><th>Local Dev &amp; CI (<code>pgvector:pg17</code>)</th></tr></thead>
+    <tbody>
+      <tr><td><strong>Connection String</strong></td><td><strong>Pooled</strong> URL for runtime API/MCP; <strong>Direct (unpooled)</strong> URL for <code>dotnet ef database update</code></td><td>Standard TCP <code>localhost:5432</code></td></tr>
+      <tr><td><strong>Cold-Start Latency</strong></td><td>Serverless compute may sleep when idle — configure Polly retry + warm-up ping on <code>/ready</code></td><td>Always-on local container (&lt;2ms)</td></tr>
+      <tr><td><strong>Safe Schema Testing</strong></td><td>Use Neon copy-on-write <strong>database branches</strong> before applying destructive migrations</td><td>Ephemeral Testcontainers destroyed after every test run</td></tr>
+      <tr><td><strong>Index Choice</strong></td><td><code>HNSW</code> cosine (<code>vector_cosine_ops</code>) for high recall on small/medium corpora; <code>GIN</code> on generated <code>tsvector</code></td><td>Identical DDL — zero parity drift</td></tr>
+      <tr><td><strong>Read-Only Isolation</strong></td><td><code>opspilot_ro</code> role: <code>SELECT ops.*</code> ONLY + <code>statement_timeout='3s'</code> + <code>REVOKE ALL ON SCHEMA platform</code></td><td>Provisioned via <code>deploy/sql/init-readonly-user.sql</code></td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+
+      <div class="no-results" id="no-results">No matching items found. Try clearing your search or selecting <strong>All</strong>.</div>
+      <footer class="doc-footer">
+        <span><strong>OpsPilot Master Suite</strong> · .NET 10 LTS · MAF 1.29.0 · MCP C# SDK 2.5.0 · PostgreSQL 17 + pgvector (Neon Free Tier) · Google Gemini &amp; NVIDIA Nemotron · Angular v22.3.4</span>
+        <span>Updated Dec 24, 2026 · Fluid Responsive HTML Docs</span>
+      </footer>
+    </div>
+</main>
+</div>
+<script>
+(function() {
+  const root = document.documentElement;
+  const themeMeta = document.querySelector('meta[name="theme-color"]');
+  const savedTheme = localStorage.getItem('opspilot-theme');
+  if (savedTheme) root.setAttribute('data-theme', savedTheme);
+  else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches)
+    root.setAttribute('data-theme', 'dark');
+
+  const themeBtn = document.getElementById('theme-toggle');
+  const syncTheme = () => {
+    const isDark = root.getAttribute('data-theme') === 'dark';
+    if (themeBtn) {
+      themeBtn.innerHTML = isDark
+        ? '<span aria-hidden="true">☀</span><span class="theme-lbl"> Light</span>'
+        : '<span aria-hidden="true">☾</span><span class="theme-lbl"> Dark</span>';
+      themeBtn.setAttribute('aria-label', isDark ? 'Switch to light mode' : 'Switch to dark mode');
+    }
+    if (themeMeta) themeMeta.setAttribute('content', isDark ? '#0b1220' : '#0f766e');
+  };
+  syncTheme();
+  if (themeBtn) {
+    themeBtn.addEventListener('click', () => {
+      const next = root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark';
+      root.setAttribute('data-theme', next);
+      localStorage.setItem('opspilot-theme', next);
+      syncTheme();
+    });
+  }
+
+  // Dynamic topbar height sync
+  const topbar = document.querySelector('.topbar');
+  const syncTopbarH = () => {
+    if (!topbar) return;
+    const h = Math.ceil(topbar.getBoundingClientRect().height);
+    if (h > 0) root.style.setProperty('--topbar-h', h + 'px');
+  };
+  syncTopbarH();
+  window.addEventListener('resize', syncTopbarH, { passive: true });
+  window.addEventListener('orientationchange', () => setTimeout(syncTopbarH, 120), { passive: true });
+  if ('ResizeObserver' in window && topbar) {
+    new ResizeObserver(syncTopbarH).observe(topbar);
+  }
+
+  // Scroll active volume tab into view on narrow screens
+  const activeVolTab = document.querySelector('.vol-nav a.active');
+  if (activeVolTab && activeVolTab.scrollIntoView) {
+    setTimeout(() => activeVolTab.scrollIntoView({ behavior: 'auto', block: 'nearest', inline: 'center' }), 40);
+  }
+
+  // Mobile/Tablet Sidebar Drawer + Backdrop + Escape + Scroll Lock
+  const menuBtn = document.getElementById('menu-toggle');
+  const sidebar = document.getElementById('sidebar');
+  let backdrop = document.getElementById('sidebar-backdrop');
+  if (!backdrop && sidebar) {
+    backdrop = document.createElement('div');
+    backdrop.id = 'sidebar-backdrop';
+    backdrop.className = 'sidebar-backdrop';
+    document.body.appendChild(backdrop);
+  }
+  const closeDrawer = () => {
+    if (!sidebar) return;
+    sidebar.classList.remove('open');
+    if (backdrop) backdrop.classList.remove('open');
+    document.body.classList.remove('drawer-open');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'false');
+  };
+  const openDrawer = () => {
+    if (!sidebar) return;
+    sidebar.classList.add('open');
+    if (backdrop) backdrop.classList.add('open');
+    document.body.classList.add('drawer-open');
+    if (menuBtn) menuBtn.setAttribute('aria-expanded', 'true');
+  };
+  if (menuBtn && sidebar) {
+    menuBtn.setAttribute('aria-expanded', 'false');
+    menuBtn.setAttribute('aria-controls', 'sidebar');
+    menuBtn.addEventListener('click', () => {
+      if (sidebar.classList.contains('open')) closeDrawer(); else openDrawer();
+    });
+    if (backdrop) backdrop.addEventListener('click', closeDrawer);
+    const closeBtn = sidebar.querySelector('.sidebar-close');
+    if (closeBtn) closeBtn.addEventListener('click', closeDrawer);
+    sidebar.querySelectorAll('a').forEach(a => a.addEventListener('click', () => {
+      if (window.innerWidth <= 980) closeDrawer();
+    }));
+    document.addEventListener('keydown', e => {
+      if (e.key === 'Escape' && sidebar.classList.contains('open')) closeDrawer();
+    });
+    window.addEventListener('resize', () => {
+      if (window.innerWidth > 980 && sidebar.classList.contains('open')) closeDrawer();
+    }, { passive: true });
+  }
+
+  // Scroll progress bar
+  const bar = document.getElementById('progress-bar');
+  window.addEventListener('scroll', () => {
+    const h = document.documentElement.scrollHeight - window.innerHeight;
+    if (bar && h > 0) bar.style.width = Math.min(100, (window.scrollY / h) * 100) + '%';
+  }, { passive: true });
+
+  // Copy buttons
+  document.querySelectorAll('.copy-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const code = btn.closest('.code-block')?.querySelector('pre code, pre');
+      if (!code || !navigator.clipboard) return;
+      navigator.clipboard.writeText(code.textContent).then(() => {
+        const old = btn.textContent; btn.textContent = 'Copied!';
+        setTimeout(() => btn.textContent = old, 1400);
+      });
+    });
+  });
+
+  // Auto-enhance SVG diagram boxes with Fit/Pan toggle using native viewBox width
+  document.querySelectorAll('.diagram-box').forEach(box => {
+    const svg = box.querySelector(':scope > svg');
+    if (!svg) return;
+    const vb = (svg.getAttribute('viewBox') || '').trim().split(/\s+/);
+    const nativeW = vb.length === 4 ? Math.max(820, parseInt(vb[2], 10) || 1100) : 1100;
+
+    const scroller = document.createElement('div');
+    scroller.className = 'diagram-scroll';
+    box.insertBefore(scroller, svg);
+    scroller.appendChild(svg);
+
+    const toolbar = document.createElement('div');
+    toolbar.className = 'diagram-toolbar';
+    const hint = document.createElement('span');
+    const toggle = document.createElement('button');
+    toggle.type = 'button';
+    toggle.className = 'diagram-toggle';
+
+    const syncDiagramLabels = () => {
+      const narrow = window.innerWidth <= 980;
+      if (narrow) {
+        box.classList.remove('zoom-mode');
+        svg.style.minWidth = '';
+        const isFit = box.classList.contains('fit-mode');
+        hint.textContent = isFit ? 'Overview fitted to screen' : '↔ Swipe horizontally to pan full diagram';
+        toggle.textContent = isFit ? 'Scroll Full Size' : 'Fit to Width';
+      } else {
+        box.classList.remove('fit-mode');
+        const isZoom = box.classList.contains('zoom-mode');
+        svg.style.minWidth = isZoom ? (nativeW + 'px') : '';
+        hint.textContent = isZoom ? '↔ Scroll horizontally for full detail' : 'Scaled to fit viewport';
+        toggle.textContent = isZoom ? 'Fit to Width' : 'Zoom Full Detail';
+      }
+    };
+    toggle.addEventListener('click', () => {
+      if (window.innerWidth <= 980) {
+        box.classList.toggle('fit-mode');
+      } else {
+        box.classList.toggle('zoom-mode');
+      }
+      syncDiagramLabels();
+    });
+    window.addEventListener('resize', syncDiagramLabels, { passive: true });
+    syncDiagramLabels();
+
+    toolbar.appendChild(hint);
+    toolbar.appendChild(toggle);
+    box.insertBefore(toolbar, scroller);
+  });
+
+  // Persistent checkboxes
+  const docKey = document.body.dataset.docKey || 'opspilot';
+  const boxes = document.querySelectorAll('input[type="checkbox"][data-save-id]');
+  const updateProgress = () => {
+    const total = boxes.length;
+    if (!total) return;
+    const done = Array.from(boxes).filter(b => b.checked).length;
+    const pct = Math.round((done / total) * 100);
+    const txt = document.getElementById('check-progress-text');
+    const fill = document.getElementById('check-progress-fill');
+    if (txt) txt.textContent = `${done} / ${total} (${pct}%)`;
+    if (fill) fill.style.width = pct + '%';
+  };
+  boxes.forEach(b => {
+    const k = `${docKey}::${b.dataset.saveId}`;
+    if (localStorage.getItem(k) === '1') b.checked = true;
+    b.addEventListener('change', () => {
+      localStorage.setItem(k, b.checked ? '1' : '0');
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  // Search & Filter chips
+  const searchInput = document.getElementById('global-search');
+  const clearBtn = document.getElementById('search-clear');
+  const searchable = document.querySelectorAll('[data-searchable]');
+  const noRes = document.getElementById('no-results');
+  window.__applyOpsFilter = () => {
+    const q = (searchInput ? searchInput.value.trim().toLowerCase() : '');
+    if (clearBtn) clearBtn.style.display = q ? 'block' : 'none';
+    const activeChip = document.querySelector('.filter-bar .chip.active');
+    const tag = activeChip ? activeChip.dataset.filter : 'all';
+    let shown = 0;
+    searchable.forEach(el => {
+      const txt = (el.textContent || '').toLowerCase();
+      const tags = (el.dataset.tags || '').toLowerCase().split(/\s+/);
+      const matchQ = !q || txt.includes(q);
+      const matchTag = tag === 'all' || tags.includes(tag);
+      const ok = matchQ && matchTag;
+      el.classList.toggle('search-hidden', !ok);
+      if (ok) shown++;
+    });
+    if (noRes) noRes.style.display = (searchable.length && shown === 0) ? 'block' : 'none';
+  };
+  if (searchInput) {
+    searchInput.addEventListener('input', window.__applyOpsFilter);
+    document.addEventListener('keydown', e => {
+      if (e.key === '/' && document.activeElement.tagName !== 'INPUT' && document.activeElement.tagName !== 'TEXTAREA') {
+        e.preventDefault(); searchInput.focus();
+      }
+    });
+  }
+  if (clearBtn) clearBtn.addEventListener('click', () => { searchInput.value = ''; window.__applyOpsFilter(); searchInput.focus(); });
+
+  document.querySelectorAll('.filter-bar .chip').forEach(chip => {
+    chip.addEventListener('click', () => {
+      chip.closest('.filter-bar').querySelectorAll('.chip').forEach(c => c.classList.remove('active'));
+      chip.classList.add('active');
+      window.__applyOpsFilter();
+    });
+  });
+
+  const expAll = document.getElementById('expand-all');
+  const colAll = document.getElementById('collapse-all');
+  if (expAll) expAll.addEventListener('click', () => document.querySelectorAll('details').forEach(d => d.open = true));
+  if (colAll) colAll.addEventListener('click', () => document.querySelectorAll('details').forEach(d => d.open = false));
+
+  // Scroll spy
+  const tocLinks = Array.from(document.querySelectorAll('#sidebar a[href^="#"]'));
+  const targets = tocLinks.map(a => document.querySelector(a.getAttribute('href'))).filter(Boolean);
+  if ('IntersectionObserver' in window && targets.length) {
+    const io = new IntersectionObserver(entries => {
+      entries.forEach(en => {
+        if (en.isIntersecting) {
+          const id = '#' + en.target.id;
+          tocLinks.forEach(a => a.classList.toggle('active', a.getAttribute('href') === id));
+        }
+      });
+    }, { rootMargin: '-14% 0px -75% 0px' });
+    targets.forEach(t => io.observe(t));
+  }
+})();
+
+</script>
+</body>
+</html>
